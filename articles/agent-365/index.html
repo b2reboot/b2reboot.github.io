@@ -2011,187 +2011,345 @@ disable a connection or contain the affected agent.
 
 <!-- DIAGRAM 3 -->
 
+<!-- DIAGRAM 3: THREAT DETECTION & RESPONSE -->
+
 <figure class="diagram">
 
 <div class="diagram-title">
 THREAT DETECTION & RESPONSE
 </div>
 
-<svg viewBox="0 0 900 500"
-xmlns="http://www.w3.org/2000/svg"
-role="img"
-aria-labelledby="diagram3-title diagram3-desc">
+<svg
+  viewBox="0 0 1200 850"
+  xmlns="http://www.w3.org/2000/svg"
+  role="img"
+  aria-labelledby="d3-title d3-desc">
 
-<title id="diagram3-title">
-Threat Detection and Response
+<title id="d3-title">
+Threat Detection and Response Architecture
 </title>
 
-<desc id="diagram3-desc">
-Conceptual prompt-injection scenario showing untrusted
-content, agent runtime, tool authorization, supported
-Defender telemetry and potential incident response.
+<desc id="d3-desc">
+Conceptual agent security architecture showing untrusted
+content entering an agent runtime, authorization controls
+before tool execution, supported security telemetry,
+Microsoft Defender investigation, operational containment
+and Agent 365 governance visibility.
 </desc>
 
 <defs>
 
 <marker id="d3-blue"
-markerWidth="8" markerHeight="8"
-refX="7" refY="4" orient="auto">
-<path d="M0 0 L8 4 L0 8 Z" fill="#69caff"/>
+  markerWidth="8"
+  markerHeight="8"
+  refX="7"
+  refY="4"
+  orient="auto">
+  <path d="M0 0 L8 4 L0 8 Z"
+    fill="#69caff"/>
 </marker>
 
 <marker id="d3-teal"
-markerWidth="8" markerHeight="8"
-refX="7" refY="4" orient="auto">
-<path d="M0 0 L8 4 L0 8 Z" fill="#48e0d0"/>
+  markerWidth="8"
+  markerHeight="8"
+  refX="7"
+  refY="4"
+  orient="auto">
+  <path d="M0 0 L8 4 L0 8 Z"
+    fill="#48e0d0"/>
 </marker>
 
 </defs>
 
-<!-- Untrusted document -->
+<style>
 
-<rect x="20" y="70" width="220" height="90"
-rx="12" class="svg-risk"/>
+.d3-flow {
+  fill:none;
+  stroke:#69caff;
+  stroke-width:2.5;
+  marker-end:url(#d3-blue);
+}
 
-<text x="130" y="102" class="svg-text">
-Untrusted Document
+.d3-signal {
+  fill:none;
+  stroke:#48e0d0;
+  stroke-width:2;
+  stroke-dasharray:7 6;
+  marker-end:url(#d3-teal);
+}
+
+.d3-boundary {
+  fill:none;
+  stroke:#ffbf69;
+  stroke-width:2;
+  stroke-dasharray:6 6;
+}
+
+.d3-zone {
+  fill:none;
+  stroke:#35516b;
+  stroke-width:1.5;
+}
+
+.d3-heading {
+  fill:#48e0d0;
+  font:700 18px "Segoe UI",Arial,sans-serif;
+  text-anchor:middle;
+}
+
+.d3-label {
+  fill:#ffbf69;
+  font:13px "Segoe UI",Arial,sans-serif;
+  text-anchor:middle;
+}
+
+.d3-small {
+  fill:#b8cddd;
+  font:13px "Segoe UI",Arial,sans-serif;
+  text-anchor:middle;
+}
+
+</style>
+
+<!-- EXECUTION ZONE -->
+
+<rect x="35" y="35"
+  width="1130" height="270"
+  rx="14"
+  class="d3-zone"/>
+
+<text x="600" y="65" class="d3-heading">
+AGENT EXECUTION & AUTHORIZATION
 </text>
 
-<text x="130" y="128" class="svg-small">
+<!-- Untrusted content -->
+
+<rect x="65" y="125"
+  width="230" height="105"
+  rx="12"
+  class="svg-risk"/>
+
+<text x="180" y="165" class="svg-text">
+Untrusted Content
+</text>
+
+<text x="180" y="190" class="svg-small">
 Potential prompt injection
 </text>
 
-<!-- Runtime -->
+<!-- Agent runtime -->
 
-<rect x="340" y="70" width="220" height="90"
-rx="12" class="svg-box"/>
+<rect x="365" y="125"
+  width="230" height="105"
+  rx="12"
+  class="svg-box"/>
 
-<text x="450" y="102" class="svg-text">
+<text x="480" y="165" class="svg-text">
 Agent Runtime
 </text>
 
-<text x="450" y="128" class="svg-small">
+<text x="480" y="190" class="svg-small">
 Processes retrieved content
+</text>
+
+<!-- Authorization gate -->
+
+<rect x="665" y="125"
+  width="200" height="105"
+  rx="12"
+  class="svg-govern"/>
+
+<text x="765" y="165" class="svg-text">
+Authorization Gate
+</text>
+
+<text x="765" y="190" class="svg-small">
+Permissions / approval
 </text>
 
 <!-- Tool action -->
 
-<rect x="660" y="70" width="220" height="90"
-rx="12" class="svg-risk"/>
+<rect x="935" y="125"
+  width="200" height="105"
+  rx="12"
+  class="svg-risk"/>
 
-<text x="770" y="102" class="svg-text">
-Requested Tool Action
+<text x="1035" y="165" class="svg-text">
+Tool / API Action
 </text>
 
-<text x="770" y="128" class="svg-small">
-Authorization required
+<text x="1035" y="190" class="svg-small">
+Resource operation
 </text>
 
-<!-- Runtime flow -->
+<!-- Execution arrows -->
 
-<path d="M240 115 L340 115"
-fill="none" stroke="#69caff"
-stroke-width="2"
-marker-end="url(#d3-blue)"/>
+<path d="M295 177 L365 177"
+  class="d3-flow"/>
 
-<path d="M560 115 L660 115"
-fill="none" stroke="#69caff"
-stroke-width="2"
-marker-end="url(#d3-blue)"/>
+<path d="M595 177 L665 177"
+  class="d3-flow"/>
+
+<path d="M865 177 L935 177"
+  class="d3-flow"/>
+
+<!-- Content trust boundary -->
+
+<path d="M330 105 L330 255"
+  class="d3-boundary"/>
+
+<text x="330" y="275" class="d3-label">
+TB1: Content Trust
+</text>
+
+<!-- Resource authorization boundary -->
+
+<path d="M900 105 L900 255"
+  class="d3-boundary"/>
+
+<text x="900" y="275" class="d3-label">
+TB2: Resource Authorization
+</text>
+
+<!-- MONITORING ZONE -->
+
+<rect x="35" y="350"
+  width="1130" height="260"
+  rx="14"
+  class="d3-zone"/>
+
+<text x="600" y="380" class="d3-heading">
+SECURITY MONITORING & RESPONSE
+</text>
 
 <!-- Defender -->
 
-<rect x="340" y="250" width="220" height="75"
-rx="12" class="svg-box"/>
+<rect x="365" y="425"
+  width="230" height="95"
+  rx="12"
+  class="svg-box"/>
 
-<text x="450" y="282" class="svg-text">
+<text x="480" y="462" class="svg-text">
 Microsoft Defender
 </text>
 
-<text x="450" y="304" class="svg-small">
-Supported security telemetry
-</text>
-
-<!-- Runtime telemetry -->
-
-<path d="M450 160 L450 250"
-fill="none" stroke="#48e0d0"
-stroke-width="2"
-stroke-dasharray="6 5"
-marker-end="url(#d3-teal)"/>
-
-<!-- Agent 365 -->
-
-<rect x="40" y="385" width="220" height="75"
-rx="12" class="svg-govern"/>
-
-<text x="150" y="416" class="svg-text">
-Agent 365
-</text>
-
-<text x="150" y="438" class="svg-small">
-Risk visibility
+<text x="480" y="487" class="svg-small">
+Supported detection
 </text>
 
 <!-- SOC -->
 
-<rect x="340" y="385" width="220" height="75"
-rx="12" class="svg-box"/>
+<rect x="665" y="425"
+  width="200" height="95"
+  rx="12"
+  class="svg-box"/>
 
-<text x="450" y="416" class="svg-text">
+<text x="765" y="462" class="svg-text">
 SOC Investigation
 </text>
 
-<text x="450" y="438" class="svg-small">
-Review supported evidence
+<text x="765" y="487" class="svg-small">
+Correlate evidence
 </text>
 
 <!-- Containment -->
 
-<rect x="660" y="385" width="220" height="75"
-rx="12" class="svg-risk"/>
+<rect x="935" y="425"
+  width="200" height="95"
+  rx="12"
+  class="svg-risk"/>
 
-<text x="770" y="416" class="svg-text">
+<text x="1035" y="462" class="svg-text">
 Containment
 </text>
 
-<text x="770" y="438" class="svg-small">
-Block / revoke where supported
+<text x="1035" y="487" class="svg-small">
+Block / revoke / disable
+</text>
+
+<!-- Runtime telemetry -->
+
+<path d="M480 230 L480 425"
+  class="d3-signal"/>
+
+<text x="590" y="335" class="d3-small">
+Supported runtime telemetry
 </text>
 
 <!-- Defender to SOC -->
 
-<path d="M450 325 L450 385"
-fill="none" stroke="#69caff"
-stroke-width="2"
-marker-end="url(#d3-blue)"/>
+<path d="M595 472 L665 472"
+  class="d3-flow"/>
 
 <!-- SOC to containment -->
 
-<path d="M560 422 L660 422"
-fill="none" stroke="#69caff"
-stroke-width="2"
-marker-end="url(#d3-blue)"/>
+<path d="M865 472 L935 472"
+  class="d3-flow"/>
 
-<!-- Defender to Agent 365 risk visibility -->
+<!-- Detection / prevention boundary -->
 
-<path d="M340 287 L150 287 L150 385"
-fill="none" stroke="#48e0d0"
-stroke-width="2"
-stroke-dasharray="6 5"
-marker-end="url(#d3-teal)"/>
+<path d="M630 400 L630 555"
+  class="d3-boundary"/>
 
-<text x="450" y="485" class="svg-small">
-Detection and enforcement depend on platform and configuration
+<text x="630" y="575" class="d3-label">
+TB3: Detection vs. Prevention
 </text>
+
+<!-- GOVERNANCE ZONE -->
+
+<rect x="35" y="655"
+  width="1130" height="150"
+  rx="14"
+  class="d3-zone"/>
+
+<text x="600" y="685" class="d3-heading">
+GOVERNANCE & RISK VISIBILITY
+</text>
+
+<rect x="455" y="710"
+  width="290" height="70"
+  rx="12"
+  class="svg-govern"/>
+
+<text x="600" y="742" class="svg-text">
+Microsoft Agent 365
+</text>
+
+<text x="600" y="763" class="svg-small">
+Agent risk visibility
+</text>
+
+<!-- Defender risk signals to Agent 365 -->
+
+<path
+  d="M480 520
+     L480 635
+     L600 635
+     L600 710"
+  class="d3-signal"/>
 
 </svg>
 
 <figcaption>
-Figure 3. Conceptual prompt-injection scenario showing
-untrusted content, runtime execution, authorization,
-supported Defender telemetry and potential containment.
-Not every attack is necessarily detected or blocked.
+Figure 3. Conceptual AI-agent threat detection and response.
+
+The diagram separates agent execution, resource authorization,
+security monitoring and governance.
+
+Untrusted content crosses a content trust boundary before
+being processed by the agent runtime.
+
+The authorization gate represents supported runtime,
+identity and resource authorization controls. It is not
+a universal Agent 365 enforcement proxy.
+
+Microsoft Defender contributes supported threat detection
+and investigation capabilities. Agent 365 provides relevant
+governance and risk visibility.
+
+Detection, prevention and containment depend on the
+agent platform, configured integrations and available
+security controls.
 </figcaption>
 
 </figure>
