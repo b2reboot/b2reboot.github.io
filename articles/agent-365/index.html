@@ -620,162 +620,492 @@ The underlying detection may originate from another security service.
 
 <!-- ARCHITECTURE DIAGRAM 1 -->
 
+<!-- ARCHITECTURE DIAGRAM 1: AGENT 365 CONTROL PLANE -->
+
 <figure class="diagram">
 
 <div class="diagram-title">
-AGENT 365 CONTROL PLANE
+AGENT 365 CONTROL PLANE & TRUST BOUNDARIES
 </div>
 
-<svg viewBox="0 0 900 500"
-role="img"
-aria-label="Agent 365 control plane showing governance above the execution path and separate identity, endpoint, security and data controls">
+<svg
+  viewBox="0 0 1200 900"
+  xmlns="http://www.w3.org/2000/svg"
+  role="img"
+  aria-labelledby="a365-title a365-desc">
+
+<title id="a365-title">
+Microsoft Agent 365 Control Plane and Trust Boundaries
+</title>
+
+<desc id="a365-desc">
+Conceptual enterprise architecture separating Agent 365
+governance from endpoint and identity controls,
+security services, agent execution and resource authorization.
+Trust boundaries and supported telemetry relationships
+are shown separately.
+</desc>
 
 <defs>
-  <marker id="arrow" markerWidth="8" markerHeight="8"
-    refX="7" refY="4" orient="auto">
-    <path d="M0,0 L8,4 L0,8 Z" fill="#69caff"/>
+
+  <marker id="a365-blue-arrow"
+    markerWidth="8"
+    markerHeight="8"
+    refX="7"
+    refY="4"
+    orient="auto">
+    <path d="M0 0 L8 4 L0 8 Z"
+      fill="#69caff"/>
   </marker>
 
-  <marker id="arrow-teal" markerWidth="8" markerHeight="8"
-    refX="7" refY="4" orient="auto">
-    <path d="M0,0 L8,4 L0,8 Z" fill="#48e0d0"/>
+  <marker id="a365-teal-arrow"
+    markerWidth="8"
+    markerHeight="8"
+    refX="7"
+    refY="4"
+    orient="auto">
+    <path d="M0 0 L8 4 L0 8 Z"
+      fill="#48e0d0"/>
   </marker>
+
 </defs>
 
-<text x="450" y="28" class="svg-label">
+<style>
+
+.a365-heading {
+  fill: #48e0d0;
+  font: 700 18px "Segoe UI", Arial, sans-serif;
+  text-anchor: middle;
+}
+
+.a365-text {
+  fill: #f1f7ff;
+  font: 16px "Segoe UI", Arial, sans-serif;
+  text-anchor: middle;
+}
+
+.a365-small {
+  fill: #b8cddd;
+  font: 13px "Segoe UI", Arial, sans-serif;
+  text-anchor: middle;
+}
+
+.a365-label {
+  fill: #48e0d0;
+  font: 13px "Segoe UI", Arial, sans-serif;
+  text-anchor: middle;
+}
+
+.a365-boundary-label {
+  fill: #ffbf69;
+  font: 13px "Segoe UI", Arial, sans-serif;
+  text-anchor: middle;
+}
+
+.a365-box {
+  fill: #142940;
+  stroke: #69caff;
+  stroke-width: 2;
+}
+
+.a365-governance {
+  fill: #10383b;
+  stroke: #48e0d0;
+  stroke-width: 2;
+}
+
+.a365-zone {
+  fill: none;
+  stroke: #35516b;
+  stroke-width: 1.5;
+}
+
+.a365-flow {
+  fill: none;
+  stroke: #69caff;
+  stroke-width: 2.5;
+  marker-end: url(#a365-blue-arrow);
+}
+
+.a365-signal {
+  fill: none;
+  stroke: #48e0d0;
+  stroke-width: 2;
+  stroke-dasharray: 7 6;
+  marker-end: url(#a365-teal-arrow);
+}
+
+.a365-boundary {
+  fill: none;
+  stroke: #ffbf69;
+  stroke-width: 2;
+  stroke-dasharray: 6 6;
+}
+
+.a365-context {
+  fill: none;
+  stroke: #ffbf69;
+  stroke-width: 2;
+}
+
+</style>
+
+<!-- GOVERNANCE ZONE -->
+
+<rect
+  x="40" y="35"
+  width="1120" height="170"
+  rx="14"
+  class="a365-zone"/>
+
+<text x="600" y="65" class="a365-heading">
 GOVERNANCE & OBSERVABILITY
 </text>
 
-<rect x="280" y="48" width="340" height="85"
-rx="12" class="svg-govern"/>
+<rect
+  x="410" y="85"
+  width="380" height="95"
+  rx="14"
+  class="a365-governance"/>
 
-<text x="450" y="82" class="svg-text">
+<text x="600" y="120" class="a365-text">
 Microsoft Agent 365
 </text>
 
-<text x="450" y="105" class="svg-small">
+<text x="600" y="145" class="a365-small">
 Registry · Ownership · Lifecycle
 </text>
 
-<rect x="30" y="165" width="180" height="72"
-rx="10" class="svg-box"/>
+<text x="600" y="165" class="a365-small">
+Governance · Risk visibility
+</text>
 
-<text x="120" y="195" class="svg-text">
+<!-- SECURITY SERVICES ZONE -->
+
+<rect
+  x="40" y="245"
+  width="1120" height="170"
+  rx="14"
+  class="a365-zone"/>
+
+<text x="600" y="272" class="a365-heading">
+IDENTITY, ENDPOINT & SECURITY SERVICES
+</text>
+
+<!-- INTUNE -->
+
+<rect
+  x="65" y="305"
+  width="220" height="85"
+  rx="12"
+  class="a365-box"/>
+
+<text x="175" y="338" class="a365-text">
 Microsoft Intune
 </text>
 
-<text x="120" y="215" class="svg-small">
+<text x="175" y="360" class="a365-small">
 Device compliance
 </text>
 
-<rect x="250" y="165" width="180" height="72"
-rx="10" class="svg-box"/>
+<text x="175" y="378" class="a365-small">
+Endpoint management
+</text>
 
-<text x="340" y="195" class="svg-text">
+<!-- ENTRA -->
+
+<rect
+  x="335" y="305"
+  width="220" height="85"
+  rx="12"
+  class="a365-box"/>
+
+<text x="445" y="338" class="a365-text">
 Microsoft Entra
 </text>
 
-<text x="340" y="215" class="svg-small">
-Identity & access
+<text x="445" y="360" class="a365-small">
+Identity & authorization
 </text>
 
-<rect x="470" y="165" width="180" height="72"
-rx="10" class="svg-box"/>
+<text x="445" y="378" class="a365-small">
+Conditional Access
+</text>
 
-<text x="560" y="195" class="svg-text">
+<!-- DEFENDER -->
+
+<rect
+  x="645" y="305"
+  width="220" height="85"
+  rx="12"
+  class="a365-box"/>
+
+<text x="755" y="338" class="a365-text">
 Microsoft Defender
 </text>
 
-<text x="560" y="215" class="svg-small">
-Threat protection
+<text x="755" y="360" class="a365-small">
+Threat detection
 </text>
 
-<rect x="690" y="165" width="180" height="72"
-rx="10" class="svg-box"/>
+<text x="755" y="378" class="a365-small">
+Investigation & response
+</text>
 
-<text x="780" y="195" class="svg-text">
+<!-- PURVIEW -->
+
+<rect
+  x="915" y="305"
+  width="220" height="85"
+  rx="12"
+  class="a365-box"/>
+
+<text x="1025" y="338" class="a365-text">
 Microsoft Purview
 </text>
 
-<text x="780" y="215" class="svg-small">
-Data protection
+<text x="1025" y="360" class="a365-small">
+DLP & information protection
 </text>
 
-<path d="M120 165 L320 120"
-class="svg-dashed"/>
-
-<path d="M340 165 L390 133"
-class="svg-dashed"/>
-
-<path d="M560 165 L510 133"
-class="svg-dashed"/>
-
-<path d="M780 165 L580 120"
-class="svg-dashed"/>
-
-<text x="450" y="286" class="svg-label">
-EXECUTION PATH
+<text x="1025" y="378" class="a365-small">
+Audit & compliance
 </text>
 
-<rect x="35" y="310" width="210" height="85"
-rx="12" class="svg-box"/>
+<!-- DEVICE COMPLIANCE SIGNAL -->
 
-<text x="140" y="345" class="svg-text">
+<path
+  d="M285 347 L335 347"
+  class="a365-signal"/>
+
+<text x="310" y="298" class="a365-label">
+Compliance
+</text>
+
+<!-- GOVERNANCE RELATIONSHIPS -->
+
+<!-- Entra governance context -->
+
+<path
+  d="M445 305 L445 225 L500 225 L500 180"
+  class="a365-signal"/>
+
+<!-- Defender security signals -->
+
+<path
+  d="M755 305 L755 225 L700 225 L700 180"
+  class="a365-signal"/>
+
+<!-- Purview compliance context -->
+
+<path
+  d="M1025 305 L1025 215 L790 215 L790 160"
+  class="a365-signal"/>
+
+<!-- EXECUTION ZONE -->
+
+<rect
+  x="40" y="465"
+  width="1120" height="270"
+  rx="14"
+  class="a365-zone"/>
+
+<text x="600" y="495" class="a365-heading">
+AGENT EXECUTION PLANE
+</text>
+
+<!-- WINDOWS USER -->
+
+<rect
+  x="70" y="555"
+  width="220" height="100"
+  rx="12"
+  class="a365-box"/>
+
+<text x="180" y="592" class="a365-text">
 Windows User
 </text>
 
-<text x="140" y="367" class="svg-small">
+<text x="180" y="617" class="a365-small">
 Managed endpoint
 </text>
 
-<rect x="345" y="310" width="210" height="85"
-rx="12" class="svg-box"/>
+<text x="180" y="638" class="a365-small">
+Interactive access
+</text>
 
-<text x="450" y="345" class="svg-text">
+<!-- AGENT RUNTIME -->
+
+<rect
+  x="445" y="555"
+  width="270" height="100"
+  rx="12"
+  class="a365-box"/>
+
+<text x="580" y="592" class="a365-text">
 Agent Runtime
 </text>
 
-<text x="450" y="367" class="svg-small">
+<text x="580" y="617" class="a365-small">
 Copilot Studio / Foundry
 </text>
 
-<rect x="655" y="310" width="210" height="85"
-rx="12" class="svg-box"/>
+<text x="580" y="638" class="a365-small">
+Supported third-party platforms
+</text>
 
-<text x="760" y="345" class="svg-text">
+<!-- RESOURCES -->
+
+<rect
+  x="875" y="555"
+  width="240" height="100"
+  rx="12"
+  class="a365-box"/>
+
+<text x="995" y="592" class="a365-text">
 Tools & Resources
 </text>
 
-<text x="760" y="367" class="svg-small">
-Graph / APIs / SharePoint
+<text x="995" y="617" class="a365-small">
+Microsoft Graph / APIs
 </text>
 
-<path d="M245 352 L345 352" class="svg-line"/>
-<path d="M555 352 L655 352" class="svg-line"/>
-
-<path d="M450 310 L450 133" class="svg-dashed"/>
-
-<text x="535" y="270" class="svg-small">
-Supported telemetry
+<text x="995" y="638" class="a365-small">
+SharePoint / External systems
 </text>
 
-<text x="450" y="450" class="svg-small">
-Solid: execution flow
+<!-- EXECUTION PATHS -->
+
+<path
+  d="M290 605 L445 605"
+  class="a365-flow"/>
+
+<path
+  d="M715 605 L875 605"
+  class="a365-flow"/>
+
+<!-- TRUST BOUNDARIES -->
+
+<!-- USER / AGENT -->
+
+<path
+  d="M365 535 L365 680"
+  class="a365-boundary"/>
+
+<text x="365" y="705" class="a365-boundary-label">
+TB1: User / Agent
 </text>
 
-<text x="450" y="470" class="svg-small">
-Dashed: governance / signals
+<!-- AGENT / RESOURCE -->
+
+<path
+  d="M795 535 L795 680"
+  class="a365-boundary"/>
+
+<text x="795" y="705" class="a365-boundary-label">
+TB2: Agent / Resource
+</text>
+
+<!-- RUNTIME TELEMETRY ROUTE -->
+
+<!-- Route remains outside the security services zone -->
+
+<path
+  d="M715 580
+     L1175 580
+     L1175 130
+     L790 130"
+  class="a365-signal"/>
+
+<text x="985" y="530" class="a365-label">
+Supported runtime telemetry
+</text>
+
+<!-- ENTRA ACCESS CONTEXT -->
+
+<!-- Conceptual association, not a universal token flow -->
+
+<path
+  d="M445 390 L445 445 L180 445 L180 555"
+  class="a365-context"/>
+
+<text x="300" y="435" class="a365-boundary-label">
+Access-control context
+</text>
+
+<!-- LEGEND -->
+
+<rect
+  x="40" y="765"
+  width="1120" height="115"
+  rx="14"
+  class="a365-zone"/>
+
+<text x="600" y="790" class="a365-heading">
+CONNECTION LEGEND
+</text>
+
+<!-- Row 1 -->
+
+<path
+  d="M105 815 L175 815"
+  class="a365-flow"/>
+
+<text x="290" y="820" class="a365-small">
+Execution flow
+</text>
+
+<path
+  d="M475 815 L545 815"
+  class="a365-signal"/>
+
+<text x="680" y="820" class="a365-small">
+Signals / governance
+</text>
+
+<!-- Row 2 -->
+
+<path
+  d="M105 850 L175 850"
+  class="a365-context"/>
+
+<text x="290" y="855" class="a365-small">
+Access-control context
+</text>
+
+<path
+  d="M475 850 L545 850"
+  class="a365-boundary"/>
+
+<text x="680" y="855" class="a365-small">
+Trust boundary
 </text>
 
 </svg>
 
 <figcaption>
-Figure 1. Conceptual separation of Agent 365 governance,
-agent execution and supporting security controls.
-Agent 365 is not a universal inline execution proxy.
+Figure 1. Microsoft Agent 365 Control Plane & Trust Boundaries.
+
+The architecture separates agent governance from execution
+and security enforcement.
+
+Intune supplies endpoint compliance context to supported
+Microsoft Entra access decisions.
+
+Defender and Purview provide security and compliance
+capabilities within their respective supported integrations.
+
+The telemetry path is conceptual and does not imply
+that every agent runtime automatically provides complete
+telemetry to Agent 365.
+
+Trust boundaries identify transitions where independent
+authentication, authorization and security controls
+must be evaluated.
 </figcaption>
 
 </figure>
+
 
 <p>
 This separation becomes easier to understand when we follow
