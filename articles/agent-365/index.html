@@ -1,458 +1,471 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<title>Microsoft Agent 365: Who's Managing Your AI Agents? | Between 2 Reboots</title>
+<title>Microsoft Agent 365 | Between 2 Reboots</title>
 
-<meta name="description" content="A technical deep dive into Microsoft Agent 365, Intune, Defender, Entra, Purview, OAuth authorization and enterprise AI agent governance.">
+<meta name="description"
+content="An architectural deep dive into Microsoft Agent 365, Intune, Defender, Entra, Purview and autonomous AI security.">
 
 <style>
+
 :root {
-  --bg: #091321;
-  --surface: #111f32;
-  --surface2: #172a40;
-  --text: #e8f0fa;
-  --muted: #aabed2;
-  --blue: #67c9ff;
-  --teal: #48e0d0;
-  --amber: #ffbf69;
-  --border: #29445e;
+  --bg:#091321;
+  --surface:#111f32;
+  --surface2:#172a40;
+  --text:#e8f0fa;
+  --muted:#aabed2;
+  --blue:#69caff;
+  --teal:#48e0d0;
+  --amber:#ffbf69;
+  --border:#29445e;
 }
 
 * {
-  box-sizing: border-box;
+  box-sizing:border-box;
 }
 
 html {
-  scroll-behavior: smooth;
+  scroll-behavior:smooth;
 }
 
 body {
-  margin: 0;
-  background: var(--bg);
-  color: var(--text);
-  font-family: "Segoe UI", Arial, sans-serif;
-  line-height: 1.8;
-  font-size: 17px;
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:"Segoe UI",Arial,sans-serif;
+  font-size:17px;
+  line-height:1.8;
 }
 
 a {
-  color: var(--blue);
+  color:var(--blue);
 }
 
 a:hover {
-  color: var(--teal);
+  color:var(--teal);
 }
 
 header {
-  border-bottom: 1px solid var(--border);
-  background: #07111e;
+  background:#07111e;
+  border-bottom:1px solid var(--border);
 }
 
 .header-inner {
-  max-width: 1160px;
-  margin: auto;
-  padding: 22px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 20px;
+  max-width:1200px;
+  margin:auto;
+  padding:22px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:20px;
 }
 
 .logo {
-  color: white;
-  text-decoration: none;
-  font-weight: 800;
-  letter-spacing: 2px;
-  font-size: 17px;
+  color:white;
+  font-size:17px;
+  font-weight:800;
+  letter-spacing:2px;
+  text-decoration:none;
 }
 
-.header-tagline {
-  color: var(--muted);
-  font-size: 12px;
-  letter-spacing: 1px;
+.tagline {
+  color:var(--muted);
+  font-size:12px;
+  letter-spacing:1px;
 }
 
 .hero {
-  max-width: 1050px;
-  margin: 0 auto;
-  padding: 75px 24px 55px;
+  max-width:1050px;
+  margin:auto;
+  padding:75px 24px 55px;
 }
 
 .badge {
-  display: inline-block;
-  color: var(--teal);
-  border: 1px solid var(--teal);
-  border-radius: 20px;
-  padding: 5px 14px;
-  font-size: 12px;
-  letter-spacing: 2px;
-  font-weight: 700;
+  display:inline-block;
+  border:1px solid var(--teal);
+  border-radius:20px;
+  padding:5px 14px;
+  color:var(--teal);
+  font-size:12px;
+  letter-spacing:2px;
+  font-weight:700;
 }
 
 h1 {
-  font-size: clamp(34px, 5vw, 62px);
-  line-height: 1.15;
-  letter-spacing: -1.5px;
-  margin: 28px 0;
+  font-size:clamp(34px,5vw,62px);
+  line-height:1.15;
+  letter-spacing:-1.5px;
+  margin:28px 0;
 }
 
 .subtitle {
-  font-size: 21px;
-  color: var(--muted);
-  max-width: 850px;
+  color:var(--muted);
+  font-size:21px;
+  max-width:850px;
 }
 
 .author {
-  margin-top: 32px;
-  color: var(--muted);
-  font-size: 14px;
+  margin-top:30px;
+  color:var(--muted);
+  font-size:14px;
 }
 
 .layout {
-  max-width: 1200px;
-  margin: auto;
-  padding: 20px 24px 90px;
-  display: grid;
-  grid-template-columns: 230px minmax(0, 1fr);
-  gap: 55px;
+  max-width:1250px;
+  margin:auto;
+  padding:20px 24px 90px;
+  display:grid;
+  grid-template-columns:230px minmax(0,1fr);
+  gap:55px;
 }
 
 nav {
-  position: sticky;
-  top: 20px;
-  align-self: start;
-  max-height: 90vh;
-  overflow-y: auto;
-  border-left: 2px solid var(--border);
-  padding-left: 18px;
+  position:sticky;
+  top:20px;
+  align-self:start;
+  max-height:90vh;
+  overflow-y:auto;
+  border-left:2px solid var(--border);
+  padding-left:18px;
 }
 
 nav h3 {
-  color: var(--teal);
-  font-size: 12px;
-  letter-spacing: 2px;
+  color:var(--teal);
+  font-size:12px;
+  letter-spacing:2px;
 }
 
 nav a {
-  display: block;
-  color: var(--muted);
-  text-decoration: none;
-  font-size: 13px;
-  line-height: 1.5;
-  margin: 14px 0;
+  display:block;
+  color:var(--muted);
+  font-size:13px;
+  line-height:1.5;
+  text-decoration:none;
+  margin:14px 0;
 }
 
 article {
-  min-width: 0;
+  min-width:0;
 }
 
 section {
-  margin-bottom: 65px;
-  scroll-margin-top: 30px;
+  margin-bottom:65px;
+  scroll-margin-top:30px;
 }
 
 h2 {
-  font-size: clamp(25px, 3vw, 36px);
-  line-height: 1.25;
-  letter-spacing: -.5px;
-  margin-bottom: 25px;
+  font-size:clamp(25px,3vw,36px);
+  line-height:1.25;
+  margin-bottom:25px;
 }
 
 h3 {
-  color: var(--blue);
-  font-size: 21px;
-  line-height: 1.4;
-  margin-top: 35px;
+  color:var(--blue);
+  font-size:21px;
+  line-height:1.4;
+  margin-top:35px;
 }
 
 p {
-  margin-bottom: 21px;
+  margin-bottom:21px;
 }
 
 strong {
-  color: white;
-}
-
-ul {
-  padding-left: 23px;
-}
-
-li {
-  margin-bottom: 9px;
+  color:white;
 }
 
 blockquote {
-  margin: 35px 0;
-  padding: 20px 25px;
-  background: var(--surface);
-  border-left: 4px solid var(--teal);
-  font-size: 19px;
-  font-weight: 600;
+  margin:35px 0;
+  padding:20px 25px;
+  background:var(--surface);
+  border-left:4px solid var(--teal);
+  font-size:19px;
+  font-weight:600;
 }
 
 .note {
-  background: var(--surface);
-  border-left: 3px solid var(--blue);
-  padding: 18px 22px;
-  margin: 30px 0;
-  color: var(--muted);
-  border-radius: 0 8px 8px 0;
+  background:var(--surface);
+  border-left:3px solid var(--blue);
+  padding:18px 22px;
+  margin:30px 0;
+  color:var(--muted);
 }
 
-.warning {
-  border-left-color: var(--amber);
-}
-
-code, pre {
-  font-family: Consolas, "Courier New", monospace;
+code,pre {
+  font-family:Consolas,"Courier New",monospace;
 }
 
 code {
-  color: var(--teal);
+  color:var(--teal);
 }
 
 pre {
-  background: #050d18;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 22px;
-  overflow-x: auto;
-  font-size: 13px;
-  line-height: 1.6;
+  background:#050d18;
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:22px;
+  overflow-x:auto;
+  font-size:13px;
+  line-height:1.6;
 }
 
 pre code {
-  color: #b8e8ff;
+  color:#b8e8ff;
 }
 
 table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 14px;
-  margin: 30px 0;
+  width:100%;
+  border-collapse:collapse;
+  font-size:14px;
+  margin:30px 0;
 }
 
-th, td {
-  text-align: left;
-  padding: 12px;
-  border-bottom: 1px solid var(--border);
-  vertical-align: top;
+th,td {
+  text-align:left;
+  padding:12px;
+  border-bottom:1px solid var(--border);
+  vertical-align:top;
 }
 
 th {
-  color: var(--teal);
+  color:var(--teal);
 }
 
 .diagram {
-  background: #071522;
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  padding: 18px;
-  margin: 42px 0;
-}
-
-.diagram svg {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
-.diagram figcaption {
-  color: var(--muted);
-  font-size: 13px;
-  line-height: 1.6;
-  padding: 15px 5px 3px;
+  background:#071522;
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:18px;
+  margin:42px 0;
 }
 
 .diagram-title {
-  color: var(--teal);
-  font-size: 13px;
-  letter-spacing: 1px;
-  margin-bottom: 12px;
-  font-weight: 700;
+  color:var(--teal);
+  font-size:13px;
+  letter-spacing:1px;
+  font-weight:700;
+  margin-bottom:12px;
 }
 
+.diagram svg {
+  display:block;
+  width:100%;
+  height:auto;
+}
+
+.diagram figcaption {
+  color:var(--muted);
+  font-size:13px;
+  line-height:1.6;
+  padding:15px 5px 3px;
+}
+
+/* Shared SVG styling */
+
 .svg-box {
-  fill: #142940;
-  stroke: #69caff;
-  stroke-width: 1.7;
+  fill:#142940;
+  stroke:#69caff;
+  stroke-width:2;
 }
 
 .svg-govern {
-  fill: #113438;
-  stroke: #48e0d0;
-  stroke-width: 1.7;
+  fill:#10383b;
+  stroke:#48e0d0;
+  stroke-width:2;
 }
 
 .svg-risk {
-  fill: #392b20;
-  stroke: #ffbf69;
-  stroke-width: 1.7;
+  fill:#392b20;
+  stroke:#ffbf69;
+  stroke-width:2;
+}
+
+.svg-zone {
+  fill:none;
+  stroke:#35516b;
+  stroke-width:1.5;
 }
 
 .svg-text {
-  fill: #f1f7ff;
-  font: 14px "Segoe UI", Arial, sans-serif;
-  text-anchor: middle;
+  fill:#f1f7ff;
+  font:16px "Segoe UI",Arial,sans-serif;
+  text-anchor:middle;
 }
 
 .svg-small {
-  fill: #b9cfe0;
-  font: 11px "Segoe UI", Arial, sans-serif;
-  text-anchor: middle;
+  fill:#b8cddd;
+  font:13px "Segoe UI",Arial,sans-serif;
+  text-anchor:middle;
+}
+
+.svg-heading {
+  fill:#48e0d0;
+  font:700 18px "Segoe UI",Arial,sans-serif;
+  text-anchor:middle;
 }
 
 .svg-label {
-  fill: #48e0d0;
-  font: 12px "Segoe UI", Arial, sans-serif;
-  text-anchor: middle;
+  fill:#48e0d0;
+  font:13px "Segoe UI",Arial,sans-serif;
+  text-anchor:middle;
 }
 
-.svg-line {
-  stroke: #69caff;
-  stroke-width: 2;
-  fill: none;
-  marker-end: url(#arrow);
+.svg-boundary-label {
+  fill:#ffbf69;
+  font:13px "Segoe UI",Arial,sans-serif;
+  text-anchor:middle;
 }
 
-.svg-dashed {
-  stroke: #48e0d0;
-  stroke-width: 2;
-  fill: none;
-  stroke-dasharray: 6 5;
-  marker-end: url(#arrow-teal);
+.svg-boundary {
+  fill:none;
+  stroke:#ffbf69;
+  stroke-width:2;
+  stroke-dasharray:6 6;
 }
 
 .references {
-  border-top: 1px solid var(--border);
-  padding-top: 35px;
+  border-top:1px solid var(--border);
+  padding-top:35px;
 }
 
 .references li {
-  overflow-wrap: anywhere;
+  margin-bottom:12px;
+  overflow-wrap:anywhere;
 }
 
 footer {
-  border-top: 1px solid var(--border);
-  text-align: center;
-  padding: 35px 20px;
-  color: var(--muted);
-  font-size: 13px;
+  border-top:1px solid var(--border);
+  text-align:center;
+  padding:35px 20px;
+  color:var(--muted);
+  font-size:13px;
 }
 
-@media (max-width: 900px) {
+@media(max-width:900px) {
   .layout {
-    display: block;
+    display:block;
   }
 
   nav {
-    position: static;
-    max-height: none;
-    margin-bottom: 50px;
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 15px 20px;
+    position:static;
+    max-height:none;
+    margin-bottom:50px;
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:15px 20px;
   }
 
   nav a {
-    display: inline-block;
-    margin: 8px 14px 8px 0;
+    display:inline-block;
+    margin:8px 14px 8px 0;
   }
 
-  .header-tagline {
-    display: none;
+  .tagline {
+    display:none;
   }
 
   .hero {
-    padding-top: 45px;
+    padding-top:45px;
   }
 
   body {
-    font-size: 16px;
+    font-size:16px;
   }
 }
 
-@media (max-width: 480px) {
+@media(max-width:480px) {
   .layout {
-    padding: 10px 17px 60px;
+    padding:10px 17px 60px;
   }
 
   .diagram {
-    padding: 8px;
+    padding:8px;
   }
 
   pre {
-    font-size: 11px;
-    padding: 13px;
+    font-size:11px;
+    padding:13px;
   }
 
   table {
-    font-size: 12px;
+    font-size:12px;
   }
 
-  th, td {
-    padding: 8px;
+  th,td {
+    padding:8px;
   }
 }
+
 </style>
 </head>
 
 <body>
 
 <header>
-  <div class="header-inner">
-    <a class="logo" href="https://between2reboots.com/">
-      BETWEEN 2 REBOOTS
-    </a>
-    <span class="header-tagline">
-      WHERE HARDWARE, WINDOWS & AI CONVERGE
-    </span>
-  </div>
+<div class="header-inner">
+
+<a class="logo" href="https://between2reboots.com/">
+BETWEEN 2 REBOOTS
+</a>
+
+<span class="tagline">
+WHERE HARDWARE, WINDOWS & AI CONVERGE
+</span>
+
+</div>
 </header>
 
 <div class="hero">
-  <span class="badge">ARCHITECTURE DEEP DIVE</span>
 
-  <h1>
-    Microsoft Agent 365:<br>
-    Your AI Agents Have Entered the Enterprise.<br>
-    Who's Managing Them?
-  </h1>
+<span class="badge">
+ARCHITECTURE DEEP DIVE
+</span>
 
-  <p class="subtitle">
-    Understanding how Agent 365, Intune, Defender, Entra
-    and Purview work together, and why managing autonomous
-    software requires more than another dashboard.
-  </p>
+<h1>
+Microsoft Agent 365:<br>
+Your AI Agents Have Entered the Enterprise.<br>
+Who's Managing Them?
+</h1>
 
-  <p class="author">
-    By Mustafa Demirkiran · Between 2 Reboots
-  </p>
+<p class="subtitle">
+Understanding how Agent 365, Intune, Defender,
+Entra and Purview work together, and why managing
+autonomous software requires more than another dashboard.
+</p>
+
+<p class="author">
+By Mustafa Demirkiran · Between 2 Reboots
+</p>
+
 </div>
 
 <div class="layout">
 
 <nav aria-label="Article contents">
-  <h3>IN THIS ARTICLE</h3>
-  <a href="#introduction">We Have a New Colleague</a>
-  <a href="#control-plane">Agent 365 Control Plane</a>
-  <a href="#request">Follow the Request</a>
-  <a href="#identity">Identity and OAuth</a>
-  <a href="#delegated">Delegated Access</a>
-  <a href="#application">Application Permissions</a>
-  <a href="#selected">Restricting the Blast Radius</a>
-  <a href="#intune">Where Intune Fits</a>
-  <a href="#runtime">Inside the Agent Runtime</a>
-  <a href="#observability">Observability and Enforcement</a>
-  <a href="#policies">Where Policies Take Effect</a>
-  <a href="#threats">Threat Detection and Response</a>
-  <a href="#risks">What Could Go Wrong?</a>
-  <a href="#mustafa">Mustafa's Take</a>
-  <a href="#conclusion">The Bottom Line</a>
-  <a href="#references">Technical References</a>
+
+<h3>IN THIS ARTICLE</h3>
+
+<a href="#introduction">We Have a New Colleague</a>
+<a href="#control-plane">Agent 365 Control Plane</a>
+<a href="#request">Follow the Request</a>
+<a href="#identity">Identity and OAuth</a>
+<a href="#delegated">Delegated Access</a>
+<a href="#application">Application Permissions</a>
+<a href="#selected">Restricting the Blast Radius</a>
+<a href="#intune">Where Intune Fits</a>
+<a href="#runtime">Inside the Agent Runtime</a>
+<a href="#observability">Observability and Enforcement</a>
+<a href="#policies">Where Policies Take Effect</a>
+<a href="#threats">Threat Detection and Response</a>
+<a href="#risks">What Could Go Wrong?</a>
+<a href="#mustafa">Mustafa's Take</a>
+<a href="#conclusion">The Bottom Line</a>
+<a href="#references">Technical References</a>
+
 </nav>
 
 <main>
@@ -477,9 +490,7 @@ And despite all these controls, someone still manages to click
 the wrong attachment.
 </p>
 
-<p>
-Now we're introducing AI agents.
-</p>
+<p>Now we're introducing AI agents.</p>
 
 <p>
 Not just assistants that answer questions, but software capable
@@ -493,9 +504,7 @@ Others can have their own identities and act independently
 within defined authorization boundaries.
 </p>
 
-<p>
-This changes the security discussion.
-</p>
+<p>This changes the security discussion.</p>
 
 <p>
 An agent doesn't need to forget its password to become a problem.
@@ -523,11 +532,6 @@ let's look at what actually happens underneath.
 <section id="control-plane">
 
 <h2>Agent 365 Is Not Another AI Runtime</h2>
-
-<p>
-One of the most important architectural distinctions is
-understanding what Agent 365 actually does.
-</p>
 
 <p>
 Microsoft Agent 365 provides a centralized management,
@@ -569,58 +573,40 @@ providers, execution environments, applications and data services.
 <h3>Understanding the Control Plane</h3>
 
 <p>
-The architecture becomes clearer when we separate three
-responsibilities.
-</p>
-
-<ul>
-<li>
-<strong>Management and governance:</strong>
-Agent registration, ownership, lifecycle and supported governance
-capabilities.
-</li>
-
-<li>
-<strong>Execution:</strong>
-The agent runtime processes requests, orchestrates tools
-and performs supported operations.
-</li>
-
-<li>
-<strong>Security and enforcement:</strong>
-Identity providers, security services and target resources
-apply their respective controls.
-</li>
-</ul>
-
-<p>
-Microsoft Entra, Intune, Defender and Purview contribute
-different capabilities to this model.
+We need to separate management, execution and enforcement.
 </p>
 
 <p>
-These responsibilities interact, but they are not interchangeable.
+The management plane provides inventory, ownership,
+lifecycle and governance capabilities.
 </p>
 
 <p>
-An agent appearing in the Agent Registry does not prove
-that every operation it performs is inspected or authorized
-by Agent 365.
+The execution plane is where the agent runtime processes requests,
+orchestrates tools and performs operations.
+</p>
+
+<p>
+The security and enforcement plane consists of identity providers,
+security services and target resources responsible for applying
+their respective controls.
+</p>
+
+<p>
+An agent appearing in the Agent Registry does not prove that
+every operation it performs is inspected or authorized by Agent 365.
 </p>
 
 <p>
 Similarly, a security alert appearing in a central management
-experience does not mean that the management platform itself
-detected the threat.
+experience does not mean that Agent 365 itself detected the threat.
 </p>
 
 <p>
 The underlying detection may originate from another security service.
 </p>
 
-<!-- ARCHITECTURE DIAGRAM 1 -->
-
-<!-- ARCHITECTURE DIAGRAM 1: AGENT 365 CONTROL PLANE -->
+<!-- DIAGRAM 1 -->
 
 <figure class="diagram">
 
@@ -628,472 +614,329 @@ The underlying detection may originate from another security service.
 AGENT 365 CONTROL PLANE & TRUST BOUNDARIES
 </div>
 
-<svg
-  viewBox="0 0 1200 900"
-  xmlns="http://www.w3.org/2000/svg"
-  role="img"
-  aria-labelledby="a365-title a365-desc">
+<svg viewBox="0 0 1200 900"
+xmlns="http://www.w3.org/2000/svg"
+role="img"
+aria-labelledby="diagram1-title diagram1-desc">
 
-<title id="a365-title">
-Microsoft Agent 365 Control Plane and Trust Boundaries
+<title id="diagram1-title">
+Agent 365 Control Plane and Trust Boundaries
 </title>
 
-<desc id="a365-desc">
-Conceptual enterprise architecture separating Agent 365
-governance from endpoint and identity controls,
-security services, agent execution and resource authorization.
+<desc id="diagram1-desc">
+Agent 365 governance is separated from endpoint management,
+identity, security services and agent execution.
 Trust boundaries and supported telemetry relationships
-are shown separately.
+are shown independently.
 </desc>
 
 <defs>
 
-  <marker id="a365-blue-arrow"
-    markerWidth="8"
-    markerHeight="8"
-    refX="7"
-    refY="4"
-    orient="auto">
-    <path d="M0 0 L8 4 L0 8 Z"
-      fill="#69caff"/>
-  </marker>
+<marker id="d1-blue"
+markerWidth="8" markerHeight="8"
+refX="7" refY="4" orient="auto">
+<path d="M0 0 L8 4 L0 8 Z" fill="#69caff"/>
+</marker>
 
-  <marker id="a365-teal-arrow"
-    markerWidth="8"
-    markerHeight="8"
-    refX="7"
-    refY="4"
-    orient="auto">
-    <path d="M0 0 L8 4 L0 8 Z"
-      fill="#48e0d0"/>
-  </marker>
+<marker id="d1-teal"
+markerWidth="8" markerHeight="8"
+refX="7" refY="4" orient="auto">
+<path d="M0 0 L8 4 L0 8 Z" fill="#48e0d0"/>
+</marker>
 
 </defs>
 
-<style>
+<!-- Governance zone -->
 
-.a365-heading {
-  fill: #48e0d0;
-  font: 700 18px "Segoe UI", Arial, sans-serif;
-  text-anchor: middle;
-}
+<rect x="40" y="35" width="1120" height="170"
+rx="14" class="svg-zone"/>
 
-.a365-text {
-  fill: #f1f7ff;
-  font: 16px "Segoe UI", Arial, sans-serif;
-  text-anchor: middle;
-}
-
-.a365-small {
-  fill: #b8cddd;
-  font: 13px "Segoe UI", Arial, sans-serif;
-  text-anchor: middle;
-}
-
-.a365-label {
-  fill: #48e0d0;
-  font: 13px "Segoe UI", Arial, sans-serif;
-  text-anchor: middle;
-}
-
-.a365-boundary-label {
-  fill: #ffbf69;
-  font: 13px "Segoe UI", Arial, sans-serif;
-  text-anchor: middle;
-}
-
-.a365-box {
-  fill: #142940;
-  stroke: #69caff;
-  stroke-width: 2;
-}
-
-.a365-governance {
-  fill: #10383b;
-  stroke: #48e0d0;
-  stroke-width: 2;
-}
-
-.a365-zone {
-  fill: none;
-  stroke: #35516b;
-  stroke-width: 1.5;
-}
-
-.a365-flow {
-  fill: none;
-  stroke: #69caff;
-  stroke-width: 2.5;
-  marker-end: url(#a365-blue-arrow);
-}
-
-.a365-signal {
-  fill: none;
-  stroke: #48e0d0;
-  stroke-width: 2;
-  stroke-dasharray: 7 6;
-  marker-end: url(#a365-teal-arrow);
-}
-
-.a365-boundary {
-  fill: none;
-  stroke: #ffbf69;
-  stroke-width: 2;
-  stroke-dasharray: 6 6;
-}
-
-.a365-context {
-  fill: none;
-  stroke: #ffbf69;
-  stroke-width: 2;
-}
-
-</style>
-
-<!-- GOVERNANCE ZONE -->
-
-<rect
-  x="40" y="35"
-  width="1120" height="170"
-  rx="14"
-  class="a365-zone"/>
-
-<text x="600" y="65" class="a365-heading">
+<text x="600" y="65" class="svg-heading">
 GOVERNANCE & OBSERVABILITY
 </text>
 
-<rect
-  x="410" y="85"
-  width="380" height="95"
-  rx="14"
-  class="a365-governance"/>
+<rect x="410" y="85" width="380" height="95"
+rx="14" class="svg-govern"/>
 
-<text x="600" y="120" class="a365-text">
+<text x="600" y="120" class="svg-text">
 Microsoft Agent 365
 </text>
 
-<text x="600" y="145" class="a365-small">
+<text x="600" y="145" class="svg-small">
 Registry · Ownership · Lifecycle
 </text>
 
-<text x="600" y="165" class="a365-small">
+<text x="600" y="165" class="svg-small">
 Governance · Risk visibility
 </text>
 
-<!-- SECURITY SERVICES ZONE -->
+<!-- Security services zone -->
 
-<rect
-  x="40" y="245"
-  width="1120" height="170"
-  rx="14"
-  class="a365-zone"/>
+<rect x="40" y="245" width="1120" height="170"
+rx="14" class="svg-zone"/>
 
-<text x="600" y="272" class="a365-heading">
+<text x="600" y="272" class="svg-heading">
 IDENTITY, ENDPOINT & SECURITY SERVICES
 </text>
 
-<!-- INTUNE -->
+<!-- Intune -->
 
-<rect
-  x="65" y="305"
-  width="220" height="85"
-  rx="12"
-  class="a365-box"/>
+<rect x="65" y="305" width="220" height="85"
+rx="12" class="svg-box"/>
 
-<text x="175" y="338" class="a365-text">
+<text x="175" y="338" class="svg-text">
 Microsoft Intune
 </text>
 
-<text x="175" y="360" class="a365-small">
+<text x="175" y="360" class="svg-small">
 Device compliance
 </text>
 
-<text x="175" y="378" class="a365-small">
+<text x="175" y="378" class="svg-small">
 Endpoint management
 </text>
 
-<!-- ENTRA -->
+<!-- Entra -->
 
-<rect
-  x="335" y="305"
-  width="220" height="85"
-  rx="12"
-  class="a365-box"/>
+<rect x="335" y="305" width="220" height="85"
+rx="12" class="svg-box"/>
 
-<text x="445" y="338" class="a365-text">
+<text x="445" y="338" class="svg-text">
 Microsoft Entra
 </text>
 
-<text x="445" y="360" class="a365-small">
+<text x="445" y="360" class="svg-small">
 Identity & authorization
 </text>
 
-<text x="445" y="378" class="a365-small">
+<text x="445" y="378" class="svg-small">
 Conditional Access
 </text>
 
-<!-- DEFENDER -->
+<!-- Defender -->
 
-<rect
-  x="645" y="305"
-  width="220" height="85"
-  rx="12"
-  class="a365-box"/>
+<rect x="645" y="305" width="220" height="85"
+rx="12" class="svg-box"/>
 
-<text x="755" y="338" class="a365-text">
+<text x="755" y="338" class="svg-text">
 Microsoft Defender
 </text>
 
-<text x="755" y="360" class="a365-small">
+<text x="755" y="360" class="svg-small">
 Threat detection
 </text>
 
-<text x="755" y="378" class="a365-small">
+<text x="755" y="378" class="svg-small">
 Investigation & response
 </text>
 
-<!-- PURVIEW -->
+<!-- Purview -->
 
-<rect
-  x="915" y="305"
-  width="220" height="85"
-  rx="12"
-  class="a365-box"/>
+<rect x="915" y="305" width="220" height="85"
+rx="12" class="svg-box"/>
 
-<text x="1025" y="338" class="a365-text">
+<text x="1025" y="338" class="svg-text">
 Microsoft Purview
 </text>
 
-<text x="1025" y="360" class="a365-small">
+<text x="1025" y="360" class="svg-small">
 DLP & information protection
 </text>
 
-<text x="1025" y="378" class="a365-small">
+<text x="1025" y="378" class="svg-small">
 Audit & compliance
 </text>
 
-<!-- DEVICE COMPLIANCE SIGNAL -->
+<!-- Intune compliance to Entra -->
 
-<path
-  d="M285 347 L335 347"
-  class="a365-signal"/>
+<path d="M285 347 L335 347"
+fill="none" stroke="#48e0d0"
+stroke-width="2" stroke-dasharray="7 6"
+marker-end="url(#d1-teal)"/>
 
-<text x="310" y="298" class="a365-label">
+<text x="310" y="298" class="svg-label">
 Compliance
 </text>
 
-<!-- GOVERNANCE RELATIONSHIPS -->
-
 <!-- Entra governance context -->
 
-<path
-  d="M445 305 L445 225 L500 225 L500 180"
-  class="a365-signal"/>
+<path d="M445 305 L445 225 L500 225 L500 180"
+fill="none" stroke="#48e0d0"
+stroke-width="2" stroke-dasharray="7 6"
+marker-end="url(#d1-teal)"/>
 
 <!-- Defender security signals -->
 
-<path
-  d="M755 305 L755 225 L700 225 L700 180"
-  class="a365-signal"/>
+<path d="M755 305 L755 225 L700 225 L700 180"
+fill="none" stroke="#48e0d0"
+stroke-width="2" stroke-dasharray="7 6"
+marker-end="url(#d1-teal)"/>
 
-<!-- Purview compliance context -->
+<!-- Purview supported compliance context -->
 
-<!-- Purview: supported compliance and risk signals -->
-<!-- Conceptual integration, not a universal direct data feed -->
+<path d="M1025 305 L1025 235 L780 235 L780 180"
+fill="none" stroke="#48e0d0"
+stroke-width="2" stroke-dasharray="7 6"
+marker-end="url(#d1-teal)"/>
 
-<!-- Purview: supported compliance and risk signals -->
-<path
-  d="M1025 305
-     L1025 235
-     L780 235
-     L780 180"
-  class="a365-signal"/>
+<!-- Execution zone -->
 
+<rect x="40" y="465" width="1120" height="270"
+rx="14" class="svg-zone"/>
 
-
-<!-- EXECUTION ZONE -->
-
-<rect
-  x="40" y="465"
-  width="1120" height="270"
-  rx="14"
-  class="a365-zone"/>
-
-<text x="600" y="495" class="a365-heading">
+<text x="600" y="495" class="svg-heading">
 AGENT EXECUTION PLANE
 </text>
 
-<!-- WINDOWS USER -->
+<!-- Windows user -->
 
-<rect
-  x="70" y="555"
-  width="220" height="100"
-  rx="12"
-  class="a365-box"/>
+<rect x="70" y="555" width="220" height="100"
+rx="12" class="svg-box"/>
 
-<text x="180" y="592" class="a365-text">
+<text x="180" y="592" class="svg-text">
 Windows User
 </text>
 
-<text x="180" y="617" class="a365-small">
+<text x="180" y="617" class="svg-small">
 Managed endpoint
 </text>
 
-<text x="180" y="638" class="a365-small">
+<text x="180" y="638" class="svg-small">
 Interactive access
 </text>
 
-<!-- AGENT RUNTIME -->
+<!-- Agent runtime -->
 
-<rect
-  x="445" y="555"
-  width="270" height="100"
-  rx="12"
-  class="a365-box"/>
+<rect x="445" y="555" width="270" height="100"
+rx="12" class="svg-box"/>
 
-<text x="580" y="592" class="a365-text">
+<text x="580" y="592" class="svg-text">
 Agent Runtime
 </text>
 
-<text x="580" y="617" class="a365-small">
+<text x="580" y="617" class="svg-small">
 Copilot Studio / Foundry
 </text>
 
-<text x="580" y="638" class="a365-small">
+<text x="580" y="638" class="svg-small">
 Supported third-party platforms
 </text>
 
-<!-- RESOURCES -->
+<!-- Resources -->
 
-<rect
-  x="875" y="555"
-  width="240" height="100"
-  rx="12"
-  class="a365-box"/>
+<rect x="875" y="555" width="240" height="100"
+rx="12" class="svg-box"/>
 
-<text x="995" y="592" class="a365-text">
+<text x="995" y="592" class="svg-text">
 Tools & Resources
 </text>
 
-<text x="995" y="617" class="a365-small">
+<text x="995" y="617" class="svg-small">
 Microsoft Graph / APIs
 </text>
 
-<text x="995" y="638" class="a365-small">
+<text x="995" y="638" class="svg-small">
 SharePoint / External systems
 </text>
 
-<!-- EXECUTION PATHS -->
+<!-- Execution flows -->
 
-<path
-  d="M290 605 L445 605"
-  class="a365-flow"/>
+<path d="M290 605 L445 605"
+fill="none" stroke="#69caff"
+stroke-width="2.5"
+marker-end="url(#d1-blue)"/>
 
-<path
-  d="M715 605 L875 605"
-  class="a365-flow"/>
+<path d="M715 605 L875 605"
+fill="none" stroke="#69caff"
+stroke-width="2.5"
+marker-end="url(#d1-blue)"/>
 
-<!-- TRUST BOUNDARIES -->
+<!-- Trust boundaries -->
 
-<!-- USER / AGENT -->
+<path d="M365 535 L365 680"
+class="svg-boundary"/>
 
-<path
-  d="M365 535 L365 680"
-  class="a365-boundary"/>
-
-<text x="365" y="705" class="a365-boundary-label">
+<text x="365" y="705" class="svg-boundary-label">
 TB1: User / Agent
 </text>
 
-<!-- AGENT / RESOURCE -->
+<path d="M795 535 L795 680"
+class="svg-boundary"/>
 
-<path
-  d="M795 535 L795 680"
-  class="a365-boundary"/>
-
-<text x="795" y="705" class="a365-boundary-label">
+<text x="795" y="705" class="svg-boundary-label">
 TB2: Agent / Resource
 </text>
 
-<!-- RUNTIME TELEMETRY ROUTE -->
+<!-- Entra access-control context -->
 
-<!-- Route remains outside the security services zone -->
+<path d="M445 390 L445 445 L180 445 L180 555"
+fill="none" stroke="#ffbf69"
+stroke-width="2"/>
 
-<!-- RUNTIME TELEMETRY ROUTE -->
-<!-- Routed below the execution boxes and outside the security zone -->
+<text x="300" y="435" class="svg-boundary-label">
+Access-control context
+</text>
+
+<!-- Supported runtime telemetry -->
+<!-- Routed below execution boxes and outside the zones -->
 
 <path
-  d="M715 630
-     L745 630
-     L745 745
-     L1180 745
-     L1180 130
-     L790 130"
-  class="a365-signal"/>
+d="M715 630
+L745 630
+L745 745
+L1180 745
+L1180 130
+L790 130"
+fill="none"
+stroke="#48e0d0"
+stroke-width="2"
+stroke-dasharray="7 6"
+marker-end="url(#d1-teal)"/>
 
-
-<text x="1040" y="530" class="a365-label">
+<text x="1030" y="530" class="svg-label">
 Supported runtime telemetry
 </text>
 
+<!-- Legend -->
 
-<!-- ENTRA ACCESS CONTEXT -->
+<rect x="40" y="765" width="1120" height="115"
+rx="14" class="svg-zone"/>
 
-<!-- Conceptual association, not a universal token flow -->
-
-<path
-  d="M445 390 L445 445 L180 445 L180 555"
-  class="a365-context"/>
-
-<text x="300" y="435" class="a365-boundary-label">
-Access-control context
-</text>
-
-<!-- LEGEND -->
-
-<rect
-  x="40" y="765"
-  width="1120" height="115"
-  rx="14"
-  class="a365-zone"/>
-
-<text x="600" y="790" class="a365-heading">
+<text x="600" y="790" class="svg-heading">
 CONNECTION LEGEND
 </text>
 
-<!-- Row 1 -->
+<path d="M105 815 L175 815"
+fill="none" stroke="#69caff"
+stroke-width="2.5"
+marker-end="url(#d1-blue)"/>
 
-<path
-  d="M105 815 L175 815"
-  class="a365-flow"/>
-
-<text x="290" y="820" class="a365-small">
+<text x="290" y="820" class="svg-small">
 Execution flow
 </text>
 
-<path
-  d="M475 815 L545 815"
-  class="a365-signal"/>
+<path d="M475 815 L545 815"
+fill="none" stroke="#48e0d0"
+stroke-width="2"
+stroke-dasharray="7 6"
+marker-end="url(#d1-teal)"/>
 
-<text x="680" y="820" class="a365-small">
+<text x="680" y="820" class="svg-small">
 Signals / governance
 </text>
 
-<!-- Row 2 -->
+<path d="M105 850 L175 850"
+fill="none" stroke="#ffbf69"
+stroke-width="2"/>
 
-<path
-  d="M105 850 L175 850"
-  class="a365-context"/>
-
-<text x="290" y="855" class="a365-small">
+<text x="290" y="855" class="svg-small">
 Access-control context
 </text>
 
-<path
-  d="M475 850 L545 850"
-  class="a365-boundary"/>
+<path d="M475 850 L545 850"
+class="svg-boundary"/>
 
-<text x="680" y="855" class="a365-small">
+<text x="680" y="855" class="svg-small">
 Trust boundary
 </text>
 
@@ -1101,31 +944,25 @@ Trust boundary
 
 <figcaption>
 Figure 1. Microsoft Agent 365 Control Plane & Trust Boundaries.
-
 The architecture separates agent governance from execution
-and security enforcement.
-
-Intune supplies endpoint compliance context to supported
-Microsoft Entra access decisions.
-
-Defender and Purview provide security and compliance
-capabilities within their respective supported integrations.
-
-The telemetry path is conceptual and does not imply
-that every agent runtime automatically provides complete
-telemetry to Agent 365.
-
-Trust boundaries identify transitions where independent
-authentication, authorization and security controls
-must be evaluated.
+and security enforcement. Intune contributes endpoint compliance
+context to supported Entra access decisions. Defender and Purview
+provide security and compliance capabilities through supported
+integrations. The telemetry relationship is conceptual and does
+not imply universal runtime coverage.
 </figcaption>
 
 </figure>
 
+<p>
+The important point is that Agent 365 does not eliminate
+the individual trust boundaries.
+</p>
 
 <p>
-This separation becomes easier to understand when we follow
-an actual request through the architecture.
+It gives organizations a way to govern supported agents
+while established identity, endpoint, security and data
+services continue to enforce their respective controls.
 </p>
 
 </section>
@@ -1144,9 +981,7 @@ from SharePoint and prepare a summary.
 From the user's perspective, the process is simple.
 </p>
 
-<p>
-Ask a question. Wait for an answer.
-</p>
+<p>Ask a question. Wait for an answer.</p>
 
 <p>
 From an architectural perspective, several independent
@@ -1162,24 +997,17 @@ compliance requirements.
 </p>
 
 <p>
-These might include the operating system version,
-BitLocker encryption, security configuration and device
-risk signals.
+These may include operating system version, BitLocker encryption,
+security configuration and device risk signals.
 </p>
 
 <p>
-Microsoft Entra Conditional Access can consume device
-compliance information for supported access scenarios.
+Microsoft Entra Conditional Access can consume device compliance
+information for supported access scenarios.
 </p>
 
 <p>
 But Intune does not authorize every operation the agent performs.
-</p>
-
-<p>
-A compliant endpoint establishes confidence in the device state.
-It does not automatically establish confidence in the agent's
-instructions, tools or permissions.
 </p>
 
 <h3>The User Identity</h3>
@@ -1190,17 +1018,13 @@ Applicable Conditional Access policies are evaluated.
 </p>
 
 <p>
-Successful authentication allows the user to access
-the permitted application or service.
+Successful authentication permits access to the application
+or service according to the applicable policies.
 </p>
 
 <p>
-It does not necessarily mean the agent can access
-every resource available to that user.
-</p>
-
-<p>
-That depends on the agent's authorization model.
+It does not automatically authorize every downstream
+resource operation performed by the agent.
 </p>
 
 <h3>The Agent Identity</h3>
@@ -1212,7 +1036,7 @@ or an independently assigned identity.
 
 <p>
 Microsoft Entra Agent ID provides dedicated identity
-capabilities for supported AI-agent scenarios.
+capabilities for supported agent scenarios.
 </p>
 
 <p>
@@ -1221,26 +1045,16 @@ identity lifecycle, resource authorization, least privilege,
 access reviews, ownership and revocation.
 </p>
 
-<p>
-The difference is that the identity now represents
-software capable of performing actions.
-</p>
-
 <h3>Tools and Resources</h3>
 
 <p>
-The agent may use Microsoft Graph, a connector,
-an API or another supported integration to access SharePoint.
+The agent may use Microsoft Graph, connectors or APIs
+to interact with SharePoint and other business systems.
 </p>
 
 <p>
-The downstream service must enforce the applicable
-authorization requirements.
-</p>
-
-<p>
-A valid user session does not automatically authorize
-every subsequent API operation.
+The downstream service remains responsible for enforcing
+the applicable authorization requirements.
 </p>
 
 <h3>Runtime Security</h3>
@@ -1280,13 +1094,11 @@ Unfortunately, attackers rarely respect administrative checkboxes.
 <h2>Identity, Tokens and the Illusion of Trust</h2>
 
 <p>
-An agent has been registered. Its owner is known.
-The user is authenticated, and the Windows device is compliant.
+An agent is registered. Its owner is known.
+The user is authenticated and the Windows device is compliant.
 </p>
 
-<p>
-Everything looks good.
-</p>
+<p>Everything looks good.</p>
 
 <p>
 Unfortunately, none of this tells us whether the agent
@@ -1295,9 +1107,6 @@ should be allowed to read a particular SharePoint document.
 
 <p>
 This is where things become interesting.
-</p>
-
-<p>
 And where a surprising number of architectural diagrams
 become suspiciously vague.
 </p>
@@ -1307,28 +1116,17 @@ Authentication, authorization and agent governance
 are separate responsibilities.
 </blockquote>
 
-<p>
-Microsoft Entra establishes identities and issues tokens.
-The relevant APIs and resources enforce their authorization
-requirements. Agent 365 provides supported governance
-and visibility.
-</p>
-
 <h3>Reading the Token, Not the Marketing Material</h3>
 
 <p>
-OAuth 2.0 access tokens contain claims describing
-the intended resource, identity and granted permissions.
+OAuth 2.0 access tokens contain claims describing the intended
+resource, identity and granted permissions.
 </p>
 
 <table>
 <thead>
-<tr>
-<th>Claim</th>
-<th>Purpose</th>
-</tr>
+<tr><th>Claim</th><th>Purpose</th></tr>
 </thead>
-
 <tbody>
 <tr><td><code>aud</code></td><td>Intended API audience</td></tr>
 <tr><td><code>iss</code></td><td>Token issuer</td></tr>
@@ -1344,18 +1142,19 @@ the intended resource, identity and granted permissions.
 </table>
 
 <p>
-The presence and interpretation of claims depend
+The presence and interpretation of individual claims depend
 on the token version and authentication flow.
 </p>
 
 <p>
-For example, <code>roles</code> is not exclusively
-an application-permission claim. It can also represent
+For example, <code>roles</code> is not exclusively an
+application-permission claim. It can also represent
 application roles assigned to users.
 </p>
 
 <p>
-The surrounding identity and authorization context matters.
+A token should never be classified as delegated or application-only
+based on one claim without considering the relevant identity context.
 </p>
 
 </section>
@@ -1370,8 +1169,8 @@ from a SharePoint project site.
 </p>
 
 <p>
-In a delegated authorization scenario, the downstream
-application operates within the user's authorization context.
+In a delegated authorization scenario, the downstream application
+operates within the signed-in user's authorization context.
 </p>
 
 <p>
@@ -1380,9 +1179,7 @@ permissions, and the user must have access to the requested
 SharePoint resources.
 </p>
 
-<p>
-Both conditions matter.
-</p>
+<p>Both conditions matter.</p>
 
 <p>
 A delegated permission does not automatically override
@@ -1394,9 +1191,7 @@ The application does not become the user's personal
 Global Administrator.
 </p>
 
-<p>
-At least, it shouldn't.
-</p>
+<p>At least, it shouldn't.</p>
 
 <h3>Example: Delegated Microsoft Graph Access Token</h3>
 
@@ -1413,22 +1208,17 @@ At least, it shouldn't.
 }</code></pre>
 
 <div class="note">
-This is a synthetic, simplified JWT payload.
+This is a synthetic and simplified JWT payload.
 It is not a signed or usable access token.
-The delegated permission does not bypass
-the signed-in user's resource permissions.
+Delegated permissions do not bypass the user's
+underlying resource permissions.
 </div>
 
 <p>
 The <code>aud</code> claim identifies Microsoft Graph.
 The <code>oid</code> represents the user.
 The <code>azp</code> identifies the client application.
-The <code>scp</code> claim contains delegated permissions.
-</p>
-
-<p>
-The actual authorization still depends on the
-resource being accessed.
+The <code>scp</code> claim contains delegated scopes.
 </p>
 
 </section>
@@ -1445,8 +1235,8 @@ interactive user session.
 
 <p>
 The supporting application may authenticate using its
-own workload identity through the OAuth 2.0 client
-credentials flow.
+own workload identity through the OAuth 2.0
+client credentials flow.
 </p>
 
 <p>
@@ -1461,23 +1251,19 @@ originally configured the workflow.
 </p>
 
 <p>
-The effective authorization depends on the granted
-application permissions and additional resource controls.
+The effective authorization depends on granted application
+permissions and additional resource-specific controls.
 </p>
 
 <p>
-An agent intended to summarize one project site should
-not automatically receive read access to every SharePoint
-site in the tenant.
+An agent intended to summarize one project site should not
+automatically receive access to every SharePoint site
+in the tenant.
 </p>
 
-<p>
-Convenient? Certainly.
-</p>
+<p>Convenient? Certainly.</p>
 
-<p>
-A good security architecture? Not particularly.
-</p>
+<p>A good security architecture? Not particularly.</p>
 
 <h3>Example: Application-Only Microsoft Graph Access Token</h3>
 
@@ -1519,8 +1305,8 @@ application access to explicitly authorized site collections.
 </p>
 
 <p>
-However, granting <code>Sites.Selected</code>
-through Microsoft Entra is not sufficient by itself.
+However, granting <code>Sites.Selected</code> through
+Microsoft Entra is not sufficient by itself.
 </p>
 
 <p>
@@ -1557,18 +1343,13 @@ assignment to the intended SharePoint site.
 
 <p>
 These examples assume that no additional permissions
-independently authorize the operation.
-</p>
-
-<p>
-Selected-permission models also exist for supported
-lists, list items and files.
+independently authorize the requested operation.
 </p>
 
 <h3>Token Audience and Resource Validation</h3>
 
 <p>
-An access token is issued for a particular resource.
+Access tokens are issued for particular resources.
 </p>
 
 <p>
@@ -1577,12 +1358,12 @@ credential that arbitrary APIs should accept.
 </p>
 
 <p>
-The receiving API must validate the token's signature,
+The receiving API must validate the token signature,
 issuer, audience, lifetime and relevant authorization claims.
 </p>
 
 <p>
-A cryptographically valid token may still be inappropriate
+A cryptographically valid token can still be inappropriate
 for the requested resource.
 </p>
 
@@ -1591,8 +1372,7 @@ for the requested resource.
 <p>
 In supported architectures, OAuth 2.0 On-Behalf-Of allows
 a middle-tier service to exchange an incoming delegated
-user access token for another token intended for a
-downstream API.
+user access token for another token intended for a downstream API.
 </p>
 
 <p>
@@ -1610,44 +1390,8 @@ The actual token exchange must be verified for
 the specific platform and implementation.
 </p>
 
-<!-- ARCHITECTURE DIAGRAM 2 -->
+<!-- DIAGRAM 2 -->
 
-<!-- Arrow definitions for Diagram 2 -->
-
-<defs>
-
-  <!-- Blue execution arrows -->
-  <marker
-    id="arrow"
-    markerWidth="8"
-    markerHeight="8"
-    refX="7"
-    refY="4"
-    orient="auto">
-
-    <path
-      d="M0,0 L8,4 L0,8 Z"
-      fill="#69caff"/>
-
-  </marker>
-
-  <!-- Teal compliance and signal arrows -->
-  <marker
-    id="arrow-teal"
-    markerWidth="8"
-    markerHeight="8"
-    refX="7"
-    refY="4"
-    orient="auto">
-
-    <path
-      d="M0,0 L8,4 L0,8 Z"
-      fill="#48e0d0"/>
-
-  </marker>
-
-</defs>
-  
 <figure class="diagram">
 
 <div class="diagram-title">
@@ -1655,8 +1399,38 @@ AGENT EXECUTION & AUTHORIZATION FLOW
 </div>
 
 <svg viewBox="0 0 900 550"
+xmlns="http://www.w3.org/2000/svg"
 role="img"
-aria-label="Agent authorization flow showing user authentication, device compliance, delegated and application-only access, and resource enforcement">
+aria-labelledby="diagram2-title diagram2-desc">
+
+<title id="diagram2-title">
+Agent Execution and Authorization Flow
+</title>
+
+<desc id="diagram2-desc">
+User authentication, device compliance and downstream
+resource authorization are separate decisions.
+Delegated and application-only access are alternative
+authorization models that converge before Microsoft Graph.
+</desc>
+
+<defs>
+
+<marker id="d2-blue"
+markerWidth="8" markerHeight="8"
+refX="7" refY="4" orient="auto">
+<path d="M0 0 L8 4 L0 8 Z" fill="#69caff"/>
+</marker>
+
+<marker id="d2-teal"
+markerWidth="8" markerHeight="8"
+refX="7" refY="4" orient="auto">
+<path d="M0 0 L8 4 L0 8 Z" fill="#48e0d0"/>
+</marker>
+
+</defs>
+
+<!-- Windows user -->
 
 <rect x="20" y="55" width="175" height="75"
 rx="10" class="svg-box"/>
@@ -1664,9 +1438,12 @@ rx="10" class="svg-box"/>
 <text x="107" y="85" class="svg-text">
 Windows User
 </text>
+
 <text x="107" y="107" class="svg-small">
 Managed device
 </text>
+
+<!-- Entra -->
 
 <rect x="245" y="55" width="190" height="75"
 rx="10" class="svg-box"/>
@@ -1674,9 +1451,12 @@ rx="10" class="svg-box"/>
 <text x="340" y="84" class="svg-text">
 Microsoft Entra
 </text>
+
 <text x="340" y="105" class="svg-small">
 Sign-in / CA
 </text>
+
+<!-- Runtime -->
 
 <rect x="485" y="55" width="190" height="75"
 rx="10" class="svg-box"/>
@@ -1684,12 +1464,24 @@ rx="10" class="svg-box"/>
 <text x="580" y="84" class="svg-text">
 Agent Runtime
 </text>
+
 <text x="580" y="105" class="svg-small">
 Tool orchestration
 </text>
 
-<path d="M195 92 L245 92" class="svg-line"/>
-<path d="M435 92 L485 92" class="svg-line"/>
+<!-- User execution -->
+
+<path d="M195 92 L245 92"
+fill="none" stroke="#69caff"
+stroke-width="2"
+marker-end="url(#d2-blue)"/>
+
+<path d="M435 92 L485 92"
+fill="none" stroke="#69caff"
+stroke-width="2"
+marker-end="url(#d2-blue)"/>
+
+<!-- Intune -->
 
 <rect x="255" y="180" width="170" height="60"
 rx="10" class="svg-govern"/>
@@ -1697,11 +1489,17 @@ rx="10" class="svg-govern"/>
 <text x="340" y="205" class="svg-text">
 Microsoft Intune
 </text>
+
 <text x="340" y="225" class="svg-small">
 Device compliance
 </text>
 
-<path d="M340 180 L340 130" class="svg-dashed"/>
+<path d="M340 180 L340 130"
+fill="none" stroke="#48e0d0"
+stroke-width="2" stroke-dasharray="6 5"
+marker-end="url(#d2-teal)"/>
+
+<!-- Delegated authorization -->
 
 <rect x="60" y="310" width="335" height="80"
 rx="10" class="svg-box"/>
@@ -1714,6 +1512,8 @@ Delegated Authorization
 User context + delegated scopes
 </text>
 
+<!-- Application authorization -->
+
 <rect x="505" y="310" width="335" height="80"
 rx="10" class="svg-box"/>
 
@@ -1725,11 +1525,19 @@ Application Authorization
 Workload identity + app permissions
 </text>
 
+<!-- Runtime branches -->
+
 <path d="M580 130 L580 260 L227 260 L227 310"
-class="svg-line"/>
+fill="none" stroke="#69caff"
+stroke-width="2"
+marker-end="url(#d2-blue)"/>
 
 <path d="M580 260 L672 260 L672 310"
-class="svg-line"/>
+fill="none" stroke="#69caff"
+stroke-width="2"
+marker-end="url(#d2-blue)"/>
+
+<!-- Microsoft Graph -->
 
 <rect x="240" y="440" width="190" height="65"
 rx="10" class="svg-box"/>
@@ -1742,6 +1550,8 @@ Microsoft Graph
 Validate API authorization
 </text>
 
+<!-- SharePoint -->
+
 <rect x="550" y="440" width="250" height="65"
 rx="10" class="svg-govern"/>
 
@@ -1753,40 +1563,39 @@ SharePoint Resource
 Enforce resource permissions
 </text>
 
-<!-- Delegated Authorization -->
+<!-- Shared authorization junction -->
+<!-- No arrowheads on the two incoming branches -->
+
 <path d="M227 390 L227 410 L335 410"
-class="svg-line" style="marker-end:none"/>
+fill="none" stroke="#69caff"
+stroke-width="2"/>
 
-<!-- Application Authorization -->
 <path d="M672 390 L672 410 L335 410"
-class="svg-line" style="marker-end:none"/>
+fill="none" stroke="#69caff"
+stroke-width="2"/>
 
-<!-- Shared connection to Microsoft Graph -->
+<!-- One shared arrow to Microsoft Graph -->
+
 <path d="M335 410 L335 440"
-class="svg-line"/>
+fill="none" stroke="#69caff"
+stroke-width="2"
+marker-end="url(#d2-blue)"/>
 
 <!-- Microsoft Graph to SharePoint -->
+
 <path d="M430 472 L550 472"
-class="svg-line"/>
-
-
-<!-- Microsoft Graph to SharePoint -->
-<path d="M430 472 L550 472"
-class="svg-line"/>
-
-
-<!-- Microsoft Graph to SharePoint Resource -->
-<path d="M430 472 L550 472"
-class="svg-line"/>
-
-
+fill="none" stroke="#69caff"
+stroke-width="2"
+marker-end="url(#d2-blue)"/>
 
 </svg>
 
 <figcaption>
 Figure 2. Conceptual authentication and authorization flow.
 Delegated and application-only access are alternative models.
-User access and downstream resource authorization are separate decisions.
+User access and downstream resource authorization are separate
+decisions. The exact token acquisition process depends on the
+agent implementation.
 </figcaption>
 
 </figure>
@@ -1796,22 +1605,7 @@ Giving software an identity is relatively easy.
 </p>
 
 <p>
-Making sure that identity can only do what it is <!-- Delegated Authorization to shared connection -->
-<path d="M227 390 L227 415 L450 415"
-class="svg-line"/>
-
-<!-- Application Authorization to shared connection -->
-<path d="M672 390 L672 415 L450 415"
-class="svg-line"/>
-
-<!-- Shared connection to Microsoft Graph -->
-<path d="M450 415 L450 472 L335 472 L335 440"
-class="svg-line"/>
-
-<!-- Microsoft Graph to SharePoint Resource -->
-<path d="M430 472 L550 472"
-class="svg-line"/>
-
+Making sure that identity can only do what it is supposed
 to do is where the engineering begins.
 </p>
 
@@ -1898,9 +1692,7 @@ usage information and supported security signals.
 Runtime telemetry addresses a different question.
 </p>
 
-<p>
-What actually happened during execution?
-</p>
+<p>What actually happened during execution?</p>
 
 <p>
 For a meaningful investigation, administrators may need
@@ -2033,9 +1825,7 @@ that every custom agent is protected at runtime.
 A useful agent inventory tells us what exists.
 </p>
 
-<p>
-Useful telemetry tells us what happened.
-</p>
+<p>Useful telemetry tells us what happened.</p>
 
 <p>
 A useful security architecture tells us what can be
@@ -2187,9 +1977,7 @@ The agent encounters those instructions while processing
 otherwise legitimate business data.
 </p>
 
-<p>
-This is a prompt-injection attempt.
-</p>
+<p>This is a prompt-injection attempt.</p>
 
 <p>
 The attacker is attempting to cross a trust boundary
@@ -2221,7 +2009,7 @@ Security administrators may need to restrict access,
 disable a connection or contain the affected agent.
 </p>
 
-<!-- ARCHITECTURE DIAGRAM 3 -->
+<!-- DIAGRAM 3 -->
 
 <figure class="diagram">
 
@@ -2230,8 +2018,37 @@ THREAT DETECTION & RESPONSE
 </div>
 
 <svg viewBox="0 0 900 500"
+xmlns="http://www.w3.org/2000/svg"
 role="img"
-aria-label="Prompt injection scenario showing untrusted document, agent runtime, authorization boundary, Defender telemetry and incident response">
+aria-labelledby="diagram3-title diagram3-desc">
+
+<title id="diagram3-title">
+Threat Detection and Response
+</title>
+
+<desc id="diagram3-desc">
+Conceptual prompt-injection scenario showing untrusted
+content, agent runtime, tool authorization, supported
+Defender telemetry and potential incident response.
+</desc>
+
+<defs>
+
+<marker id="d3-blue"
+markerWidth="8" markerHeight="8"
+refX="7" refY="4" orient="auto">
+<path d="M0 0 L8 4 L0 8 Z" fill="#69caff"/>
+</marker>
+
+<marker id="d3-teal"
+markerWidth="8" markerHeight="8"
+refX="7" refY="4" orient="auto">
+<path d="M0 0 L8 4 L0 8 Z" fill="#48e0d0"/>
+</marker>
+
+</defs>
+
+<!-- Untrusted document -->
 
 <rect x="20" y="70" width="220" height="90"
 rx="12" class="svg-risk"/>
@@ -2244,6 +2061,8 @@ Untrusted Document
 Potential prompt injection
 </text>
 
+<!-- Runtime -->
+
 <rect x="340" y="70" width="220" height="90"
 rx="12" class="svg-box"/>
 
@@ -2254,6 +2073,8 @@ Agent Runtime
 <text x="450" y="128" class="svg-small">
 Processes retrieved content
 </text>
+
+<!-- Tool action -->
 
 <rect x="660" y="70" width="220" height="90"
 rx="12" class="svg-risk"/>
@@ -2266,8 +2087,19 @@ Requested Tool Action
 Authorization required
 </text>
 
-<path d="M240 115 L340 115" class="svg-line"/>
-<path d="M560 115 L660 115" class="svg-line"/>
+<!-- Runtime flow -->
+
+<path d="M240 115 L340 115"
+fill="none" stroke="#69caff"
+stroke-width="2"
+marker-end="url(#d3-blue)"/>
+
+<path d="M560 115 L660 115"
+fill="none" stroke="#69caff"
+stroke-width="2"
+marker-end="url(#d3-blue)"/>
+
+<!-- Defender -->
 
 <rect x="340" y="250" width="220" height="75"
 rx="12" class="svg-box"/>
@@ -2280,7 +2112,15 @@ Microsoft Defender
 Supported security telemetry
 </text>
 
-<path d="M450 160 L450 250" class="svg-dashed"/>
+<!-- Runtime telemetry -->
+
+<path d="M450 160 L450 250"
+fill="none" stroke="#48e0d0"
+stroke-width="2"
+stroke-dasharray="6 5"
+marker-end="url(#d3-teal)"/>
+
+<!-- Agent 365 -->
 
 <rect x="40" y="385" width="220" height="75"
 rx="12" class="svg-govern"/>
@@ -2293,6 +2133,8 @@ Agent 365
 Risk visibility
 </text>
 
+<!-- SOC -->
+
 <rect x="340" y="385" width="220" height="75"
 rx="12" class="svg-box"/>
 
@@ -2303,6 +2145,8 @@ SOC Investigation
 <text x="450" y="438" class="svg-small">
 Review supported evidence
 </text>
+
+<!-- Containment -->
 
 <rect x="660" y="385" width="220" height="75"
 rx="12" class="svg-risk"/>
@@ -2315,12 +2159,27 @@ Containment
 Block / revoke where supported
 </text>
 
-<path d="M450 325 L450 385" class="svg-line"/>
+<!-- Defender to SOC -->
 
-<path d="M560 422 L660 422" class="svg-line"/>
+<path d="M450 325 L450 385"
+fill="none" stroke="#69caff"
+stroke-width="2"
+marker-end="url(#d3-blue)"/>
+
+<!-- SOC to containment -->
+
+<path d="M560 422 L660 422"
+fill="none" stroke="#69caff"
+stroke-width="2"
+marker-end="url(#d3-blue)"/>
+
+<!-- Defender to Agent 365 risk visibility -->
 
 <path d="M340 287 L150 287 L150 385"
-class="svg-dashed"/>
+fill="none" stroke="#48e0d0"
+stroke-width="2"
+stroke-dasharray="6 5"
+marker-end="url(#d3-teal)"/>
 
 <text x="450" y="485" class="svg-small">
 Detection and enforcement depend on platform and configuration
@@ -2458,9 +2317,7 @@ We manage configurations, enforce compliance,
 monitor security posture and control application access.
 </p>
 
-<p>
-Those principles remain relevant.
-</p>
+<p>Those principles remain relevant.</p>
 
 <p>
 But AI agents introduce an additional operational dimension.
@@ -2507,13 +2364,9 @@ runtime behavior, resource authorization and data
 protection work together.
 </p>
 
-<p>
-And more importantly, where they don't.
-</p>
+<p>And more importantly, where they don't.</p>
 
-<p>
-That is where the interesting engineering work begins.
-</p>
+<p>That is where the interesting engineering work begins.</p>
 
 </section>
 
@@ -2531,22 +2384,16 @@ Its value comes from connecting agent governance
 with identity, endpoint, security and compliance capabilities.
 </p>
 
-<p>
-Intune contributes endpoint trust.
-</p>
+<p>Intune contributes endpoint trust.</p>
 
-<p>
-Entra contributes identity and authorization.
-</p>
+<p>Entra contributes identity and authorization.</p>
 
 <p>
 Defender contributes supported threat protection
 and security visibility.
 </p>
 
-<p>
-Purview contributes data security and compliance.
-</p>
+<p>Purview contributes data security and compliance.</p>
 
 <p>
 Agent 365 provides the agent-focused governance
@@ -2581,9 +2428,7 @@ It is to make their actions understandable,
 authorized and accountable.
 </blockquote>
 
-<p>
-Because an autonomous agent is still software.
-</p>
+<p>Because an autonomous agent is still software.</p>
 
 <p>
 And software with excessive permissions has never
@@ -2653,19 +2498,21 @@ for a future hands-on lab.
 </div>
 
 <p style="font-size:13px;color:var(--muted)">
-Visuals in this article were generated with Microsoft Copilot.
+The diagrams in this article are conceptual illustrations
+created with Microsoft Copilot assistance.
 </p>
 
 </section>
 
 </article>
 </main>
+
 </div>
 
 <footer>
-  <strong>BETWEEN 2 REBOOTS</strong><br>
-  Where Hardware, Windows & AI Converge.<br>
-  © Mustafa Demirkiran
+<strong>BETWEEN 2 REBOOTS</strong><br>
+Where Hardware, Windows & AI Converge.<br>
+© Mustafa Demirkiran
 </footer>
 
 </body>
