@@ -1,0 +1,2255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Microsoft Agent 365: Who's Managing Your AI Agents? | Between 2 Reboots</title>
+
+<meta name="description" content="A technical deep dive into Microsoft Agent 365, Intune, Defender, Entra, Purview, OAuth authorization and enterprise AI agent governance.">
+
+<style>
+:root {
+  --bg: #091321;
+  --surface: #111f32;
+  --surface2: #172a40;
+  --text: #e8f0fa;
+  --muted: #aabed2;
+  --blue: #67c9ff;
+  --teal: #48e0d0;
+  --amber: #ffbf69;
+  --border: #29445e;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Segoe UI", Arial, sans-serif;
+  line-height: 1.8;
+  font-size: 17px;
+}
+
+a {
+  color: var(--blue);
+}
+
+a:hover {
+  color: var(--teal);
+}
+
+header {
+  border-bottom: 1px solid var(--border);
+  background: #07111e;
+}
+
+.header-inner {
+  max-width: 1160px;
+  margin: auto;
+  padding: 22px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+}
+
+.logo {
+  color: white;
+  text-decoration: none;
+  font-weight: 800;
+  letter-spacing: 2px;
+  font-size: 17px;
+}
+
+.header-tagline {
+  color: var(--muted);
+  font-size: 12px;
+  letter-spacing: 1px;
+}
+
+.hero {
+  max-width: 1050px;
+  margin: 0 auto;
+  padding: 75px 24px 55px;
+}
+
+.badge {
+  display: inline-block;
+  color: var(--teal);
+  border: 1px solid var(--teal);
+  border-radius: 20px;
+  padding: 5px 14px;
+  font-size: 12px;
+  letter-spacing: 2px;
+  font-weight: 700;
+}
+
+h1 {
+  font-size: clamp(34px, 5vw, 62px);
+  line-height: 1.15;
+  letter-spacing: -1.5px;
+  margin: 28px 0;
+}
+
+.subtitle {
+  font-size: 21px;
+  color: var(--muted);
+  max-width: 850px;
+}
+
+.author {
+  margin-top: 32px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.layout {
+  max-width: 1200px;
+  margin: auto;
+  padding: 20px 24px 90px;
+  display: grid;
+  grid-template-columns: 230px minmax(0, 1fr);
+  gap: 55px;
+}
+
+nav {
+  position: sticky;
+  top: 20px;
+  align-self: start;
+  max-height: 90vh;
+  overflow-y: auto;
+  border-left: 2px solid var(--border);
+  padding-left: 18px;
+}
+
+nav h3 {
+  color: var(--teal);
+  font-size: 12px;
+  letter-spacing: 2px;
+}
+
+nav a {
+  display: block;
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 13px;
+  line-height: 1.5;
+  margin: 14px 0;
+}
+
+article {
+  min-width: 0;
+}
+
+section {
+  margin-bottom: 65px;
+  scroll-margin-top: 30px;
+}
+
+h2 {
+  font-size: clamp(25px, 3vw, 36px);
+  line-height: 1.25;
+  letter-spacing: -.5px;
+  margin-bottom: 25px;
+}
+
+h3 {
+  color: var(--blue);
+  font-size: 21px;
+  line-height: 1.4;
+  margin-top: 35px;
+}
+
+p {
+  margin-bottom: 21px;
+}
+
+strong {
+  color: white;
+}
+
+ul {
+  padding-left: 23px;
+}
+
+li {
+  margin-bottom: 9px;
+}
+
+blockquote {
+  margin: 35px 0;
+  padding: 20px 25px;
+  background: var(--surface);
+  border-left: 4px solid var(--teal);
+  font-size: 19px;
+  font-weight: 600;
+}
+
+.note {
+  background: var(--surface);
+  border-left: 3px solid var(--blue);
+  padding: 18px 22px;
+  margin: 30px 0;
+  color: var(--muted);
+  border-radius: 0 8px 8px 0;
+}
+
+.warning {
+  border-left-color: var(--amber);
+}
+
+code, pre {
+  font-family: Consolas, "Courier New", monospace;
+}
+
+code {
+  color: var(--teal);
+}
+
+pre {
+  background: #050d18;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 22px;
+  overflow-x: auto;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+pre code {
+  color: #b8e8ff;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  margin: 30px 0;
+}
+
+th, td {
+  text-align: left;
+  padding: 12px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+
+th {
+  color: var(--teal);
+}
+
+.diagram {
+  background: #071522;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 18px;
+  margin: 42px 0;
+}
+
+.diagram svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.diagram figcaption {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+  padding: 15px 5px 3px;
+}
+
+.diagram-title {
+  color: var(--teal);
+  font-size: 13px;
+  letter-spacing: 1px;
+  margin-bottom: 12px;
+  font-weight: 700;
+}
+
+.svg-box {
+  fill: #142940;
+  stroke: #69caff;
+  stroke-width: 1.7;
+}
+
+.svg-govern {
+  fill: #113438;
+  stroke: #48e0d0;
+  stroke-width: 1.7;
+}
+
+.svg-risk {
+  fill: #392b20;
+  stroke: #ffbf69;
+  stroke-width: 1.7;
+}
+
+.svg-text {
+  fill: #f1f7ff;
+  font: 14px "Segoe UI", Arial, sans-serif;
+  text-anchor: middle;
+}
+
+.svg-small {
+  fill: #b9cfe0;
+  font: 11px "Segoe UI", Arial, sans-serif;
+  text-anchor: middle;
+}
+
+.svg-label {
+  fill: #48e0d0;
+  font: 12px "Segoe UI", Arial, sans-serif;
+  text-anchor: middle;
+}
+
+.svg-line {
+  stroke: #69caff;
+  stroke-width: 2;
+  fill: none;
+  marker-end: url(#arrow);
+}
+
+.svg-dashed {
+  stroke: #48e0d0;
+  stroke-width: 2;
+  fill: none;
+  stroke-dasharray: 6 5;
+  marker-end: url(#arrow-teal);
+}
+
+.references {
+  border-top: 1px solid var(--border);
+  padding-top: 35px;
+}
+
+.references li {
+  overflow-wrap: anywhere;
+}
+
+footer {
+  border-top: 1px solid var(--border);
+  text-align: center;
+  padding: 35px 20px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+@media (max-width: 900px) {
+  .layout {
+    display: block;
+  }
+
+  nav {
+    position: static;
+    max-height: none;
+    margin-bottom: 50px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 15px 20px;
+  }
+
+  nav a {
+    display: inline-block;
+    margin: 8px 14px 8px 0;
+  }
+
+  .header-tagline {
+    display: none;
+  }
+
+  .hero {
+    padding-top: 45px;
+  }
+
+  body {
+    font-size: 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .layout {
+    padding: 10px 17px 60px;
+  }
+
+  .diagram {
+    padding: 8px;
+  }
+
+  pre {
+    font-size: 11px;
+    padding: 13px;
+  }
+
+  table {
+    font-size: 12px;
+  }
+
+  th, td {
+    padding: 8px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="header-inner">
+    <a class="logo" href="https://between2reboots.com/">
+      BETWEEN 2 REBOOTS
+    </a>
+    <span class="header-tagline">
+      WHERE HARDWARE, WINDOWS & AI CONVERGE
+    </span>
+  </div>
+</header>
+
+<div class="hero">
+  <span class="badge">ARCHITECTURE DEEP DIVE</span>
+
+  <h1>
+    Microsoft Agent 365:<br>
+    Your AI Agents Have Entered the Enterprise.<br>
+    Who's Managing Them?
+  </h1>
+
+  <p class="subtitle">
+    Understanding how Agent 365, Intune, Defender, Entra
+    and Purview work together, and why managing autonomous
+    software requires more than another dashboard.
+  </p>
+
+  <p class="author">
+    By Mustafa Demirkiran · Between 2 Reboots
+  </p>
+</div>
+
+<div class="layout">
+
+<nav aria-label="Article contents">
+  <h3>IN THIS ARTICLE</h3>
+  <a href="#introduction">We Have a New Colleague</a>
+  <a href="#control-plane">Agent 365 Control Plane</a>
+  <a href="#request">Follow the Request</a>
+  <a href="#identity">Identity and OAuth</a>
+  <a href="#delegated">Delegated Access</a>
+  <a href="#application">Application Permissions</a>
+  <a href="#selected">Restricting the Blast Radius</a>
+  <a href="#intune">Where Intune Fits</a>
+  <a href="#runtime">Inside the Agent Runtime</a>
+  <a href="#observability">Observability and Enforcement</a>
+  <a href="#policies">Where Policies Take Effect</a>
+  <a href="#threats">Threat Detection and Response</a>
+  <a href="#risks">What Could Go Wrong?</a>
+  <a href="#mustafa">Mustafa's Take</a>
+  <a href="#conclusion">The Bottom Line</a>
+  <a href="#references">Technical References</a>
+</nav>
+
+<main>
+<article>
+
+<section id="introduction">
+
+<h2>We Have a New Colleague. It Doesn't Need Coffee.</h2>
+
+<p>
+For decades, enterprise IT has focused on managing users,
+devices, applications and identities.
+</p>
+
+<p>
+We provision accounts, configure endpoints, assign permissions,
+enforce compliance policies and monitor security events.
+</p>
+
+<p>
+And despite all these controls, someone still manages to click
+the wrong attachment.
+</p>
+
+<p>
+Now we're introducing AI agents.
+</p>
+
+<p>
+Not just assistants that answer questions, but software capable
+of retrieving information, interacting with business applications,
+calling APIs and executing workflows.
+</p>
+
+<p>
+Some agents operate under user-delegated permissions.
+Others can have their own identities and act independently
+within defined authorization boundaries.
+</p>
+
+<p>
+This changes the security discussion.
+</p>
+
+<p>
+An agent doesn't need to forget its password to become a problem.
+An overly permissive identity, an untrusted document or a poorly
+controlled tool connection may be enough.
+</p>
+
+<blockquote>
+The challenge isn't simply getting agents to work.
+It's ensuring that they remain manageable, observable
+and accountable after deployment.
+</blockquote>
+
+<p>
+This is where Microsoft Agent 365 enters the picture.
+</p>
+
+<p>
+And before we get too excited about another management portal,
+let's look at what actually happens underneath.
+</p>
+
+</section>
+
+<section id="control-plane">
+
+<h2>Agent 365 Is Not Another AI Runtime</h2>
+
+<p>
+One of the most important architectural distinctions is
+understanding what Agent 365 actually does.
+</p>
+
+<p>
+Microsoft Agent 365 provides a centralized management,
+governance and observability layer for supported AI agents.
+</p>
+
+<p>
+Its capabilities include agent discovery, registration,
+ownership, lifecycle management, usage insights,
+tool governance and security signals.
+</p>
+
+<p>
+But Agent 365 is not necessarily where an agent executes.
+</p>
+
+<p>
+An agent developed using Copilot Studio may run within
+the Power Platform ecosystem. An agent built using Microsoft
+Foundry may execute within its configured hosting environment.
+Other agents may originate from supported third-party platforms.
+</p>
+
+<p>
+Agent 365 provides governance around these agents without
+requiring every workload to execute inside one universal runtime.
+</p>
+
+<blockquote>
+Centralized visibility is not the same thing
+as centralized enforcement.
+</blockquote>
+
+<p>
+The actual security controls remain distributed across identity
+providers, execution environments, applications and data services.
+</p>
+
+<h3>Understanding the Control Plane</h3>
+
+<p>
+The architecture becomes clearer when we separate three
+responsibilities.
+</p>
+
+<ul>
+<li>
+<strong>Management and governance:</strong>
+Agent registration, ownership, lifecycle and supported governance
+capabilities.
+</li>
+
+<li>
+<strong>Execution:</strong>
+The agent runtime processes requests, orchestrates tools
+and performs supported operations.
+</li>
+
+<li>
+<strong>Security and enforcement:</strong>
+Identity providers, security services and target resources
+apply their respective controls.
+</li>
+</ul>
+
+<p>
+Microsoft Entra, Intune, Defender and Purview contribute
+different capabilities to this model.
+</p>
+
+<p>
+These responsibilities interact, but they are not interchangeable.
+</p>
+
+<p>
+An agent appearing in the Agent Registry does not prove
+that every operation it performs is inspected or authorized
+by Agent 365.
+</p>
+
+<p>
+Similarly, a security alert appearing in a central management
+experience does not mean that the management platform itself
+detected the threat.
+</p>
+
+<p>
+The underlying detection may originate from another security service.
+</p>
+
+<!-- ARCHITECTURE DIAGRAM 1 -->
+
+<figure class="diagram">
+
+<div class="diagram-title">
+AGENT 365 CONTROL PLANE
+</div>
+
+<svg viewBox="0 0 900 500"
+role="img"
+aria-label="Agent 365 control plane showing governance above the execution path and separate identity, endpoint, security and data controls">
+
+<defs>
+  <marker id="arrow" markerWidth="8" markerHeight="8"
+    refX="7" refY="4" orient="auto">
+    <path d="M0,0 L8,4 L0,8 Z" fill="#69caff"/>
+  </marker>
+
+  <marker id="arrow-teal" markerWidth="8" markerHeight="8"
+    refX="7" refY="4" orient="auto">
+    <path d="M0,0 L8,4 L0,8 Z" fill="#48e0d0"/>
+  </marker>
+</defs>
+
+<text x="450" y="28" class="svg-label">
+GOVERNANCE & OBSERVABILITY
+</text>
+
+<rect x="280" y="48" width="340" height="85"
+rx="12" class="svg-govern"/>
+
+<text x="450" y="82" class="svg-text">
+Microsoft Agent 365
+</text>
+
+<text x="450" y="105" class="svg-small">
+Registry · Ownership · Lifecycle
+</text>
+
+<rect x="30" y="165" width="180" height="72"
+rx="10" class="svg-box"/>
+
+<text x="120" y="195" class="svg-text">
+Microsoft Intune
+</text>
+
+<text x="120" y="215" class="svg-small">
+Device compliance
+</text>
+
+<rect x="250" y="165" width="180" height="72"
+rx="10" class="svg-box"/>
+
+<text x="340" y="195" class="svg-text">
+Microsoft Entra
+</text>
+
+<text x="340" y="215" class="svg-small">
+Identity & access
+</text>
+
+<rect x="470" y="165" width="180" height="72"
+rx="10" class="svg-box"/>
+
+<text x="560" y="195" class="svg-text">
+Microsoft Defender
+</text>
+
+<text x="560" y="215" class="svg-small">
+Threat protection
+</text>
+
+<rect x="690" y="165" width="180" height="72"
+rx="10" class="svg-box"/>
+
+<text x="780" y="195" class="svg-text">
+Microsoft Purview
+</text>
+
+<text x="780" y="215" class="svg-small">
+Data protection
+</text>
+
+<path d="M120 165 L320 120"
+class="svg-dashed"/>
+
+<path d="M340 165 L390 133"
+class="svg-dashed"/>
+
+<path d="M560 165 L510 133"
+class="svg-dashed"/>
+
+<path d="M780 165 L580 120"
+class="svg-dashed"/>
+
+<text x="450" y="286" class="svg-label">
+EXECUTION PATH
+</text>
+
+<rect x="35" y="310" width="210" height="85"
+rx="12" class="svg-box"/>
+
+<text x="140" y="345" class="svg-text">
+Windows User
+</text>
+
+<text x="140" y="367" class="svg-small">
+Managed endpoint
+</text>
+
+<rect x="345" y="310" width="210" height="85"
+rx="12" class="svg-box"/>
+
+<text x="450" y="345" class="svg-text">
+Agent Runtime
+</text>
+
+<text x="450" y="367" class="svg-small">
+Copilot Studio / Foundry
+</text>
+
+<rect x="655" y="310" width="210" height="85"
+rx="12" class="svg-box"/>
+
+<text x="760" y="345" class="svg-text">
+Tools & Resources
+</text>
+
+<text x="760" y="367" class="svg-small">
+Graph / APIs / SharePoint
+</text>
+
+<path d="M245 352 L345 352" class="svg-line"/>
+<path d="M555 352 L655 352" class="svg-line"/>
+
+<path d="M450 310 L450 133" class="svg-dashed"/>
+
+<text x="535" y="270" class="svg-small">
+Supported telemetry
+</text>
+
+<text x="450" y="450" class="svg-small">
+Solid: execution flow
+</text>
+
+<text x="450" y="470" class="svg-small">
+Dashed: governance / signals
+</text>
+
+</svg>
+
+<figcaption>
+Figure 1. Conceptual separation of Agent 365 governance,
+agent execution and supporting security controls.
+Agent 365 is not a universal inline execution proxy.
+</figcaption>
+
+</figure>
+
+<p>
+This separation becomes easier to understand when we follow
+an actual request through the architecture.
+</p>
+
+</section>
+
+<section id="request">
+
+<h2>Follow the Request</h2>
+
+<p>
+Imagine an employee using a managed Windows 11 device
+to ask an AI agent to retrieve project information
+from SharePoint and prepare a summary.
+</p>
+
+<p>
+From the user's perspective, the process is simple.
+</p>
+
+<p>
+Ask a question. Wait for an answer.
+</p>
+
+<p>
+From an architectural perspective, several independent
+security decisions may occur before the requested information
+can be returned.
+</p>
+
+<h3>The Endpoint</h3>
+
+<p>
+Microsoft Intune evaluates the device against configured
+compliance requirements.
+</p>
+
+<p>
+These might include the operating system version,
+BitLocker encryption, security configuration and device
+risk signals.
+</p>
+
+<p>
+Microsoft Entra Conditional Access can consume device
+compliance information for supported access scenarios.
+</p>
+
+<p>
+But Intune does not authorize every operation the agent performs.
+</p>
+
+<p>
+A compliant endpoint establishes confidence in the device state.
+It does not automatically establish confidence in the agent's
+instructions, tools or permissions.
+</p>
+
+<h3>The User Identity</h3>
+
+<p>
+The employee authenticates through Microsoft Entra.
+Applicable Conditional Access policies are evaluated.
+</p>
+
+<p>
+Successful authentication allows the user to access
+the permitted application or service.
+</p>
+
+<p>
+It does not necessarily mean the agent can access
+every resource available to that user.
+</p>
+
+<p>
+That depends on the agent's authorization model.
+</p>
+
+<h3>The Agent Identity</h3>
+
+<p>
+An agent may operate using delegated user permissions
+or an independently assigned identity.
+</p>
+
+<p>
+Microsoft Entra Agent ID provides dedicated identity
+capabilities for supported AI-agent scenarios.
+</p>
+
+<p>
+This introduces familiar enterprise concepts:
+identity lifecycle, resource authorization, least privilege,
+access reviews, ownership and revocation.
+</p>
+
+<p>
+The difference is that the identity now represents
+software capable of performing actions.
+</p>
+
+<h3>Tools and Resources</h3>
+
+<p>
+The agent may use Microsoft Graph, a connector,
+an API or another supported integration to access SharePoint.
+</p>
+
+<p>
+The downstream service must enforce the applicable
+authorization requirements.
+</p>
+
+<p>
+A valid user session does not automatically authorize
+every subsequent API operation.
+</p>
+
+<h3>Runtime Security</h3>
+
+<p>
+The agent retrieves a document containing malicious instructions
+intended to redirect its behavior.
+</p>
+
+<p>
+This is a prompt-injection attempt.
+</p>
+
+<p>
+The document is data, not an authorized source of instructions.
+</p>
+
+<p>
+Supported runtime protection may help detect or prevent
+certain malicious interactions.
+</p>
+
+<p>
+However, registering an agent does not make prompt injection
+disappear.
+</p>
+
+<p>
+It would certainly be convenient if security worked that way.
+Unfortunately, attackers rarely respect administrative checkboxes.
+</p>
+
+</section>
+
+<section id="identity">
+
+<h2>Identity, Tokens and the Illusion of Trust</h2>
+
+<p>
+An agent has been registered. Its owner is known.
+The user is authenticated, and the Windows device is compliant.
+</p>
+
+<p>
+Everything looks good.
+</p>
+
+<p>
+Unfortunately, none of this tells us whether the agent
+should be allowed to read a particular SharePoint document.
+</p>
+
+<p>
+This is where things become interesting.
+</p>
+
+<p>
+And where a surprising number of architectural diagrams
+become suspiciously vague.
+</p>
+
+<blockquote>
+Authentication, authorization and agent governance
+are separate responsibilities.
+</blockquote>
+
+<p>
+Microsoft Entra establishes identities and issues tokens.
+The relevant APIs and resources enforce their authorization
+requirements. Agent 365 provides supported governance
+and visibility.
+</p>
+
+<h3>Reading the Token, Not the Marketing Material</h3>
+
+<p>
+OAuth 2.0 access tokens contain claims describing
+the intended resource, identity and granted permissions.
+</p>
+
+<table>
+<thead>
+<tr>
+<th>Claim</th>
+<th>Purpose</th>
+</tr>
+</thead>
+
+<tbody>
+<tr><td><code>aud</code></td><td>Intended API audience</td></tr>
+<tr><td><code>iss</code></td><td>Token issuer</td></tr>
+<tr><td><code>tid</code></td><td>Microsoft Entra tenant</td></tr>
+<tr><td><code>oid</code></td><td>User or service principal object</td></tr>
+<tr><td><code>scp</code></td><td>Delegated permission scopes</td></tr>
+<tr><td><code>roles</code></td><td>Application permissions or assigned application roles</td></tr>
+<tr><td><code>azp</code></td><td>Authorized client in supported v2 tokens</td></tr>
+<tr><td><code>appid</code></td><td>Client application in supported v1 tokens</td></tr>
+<tr><td><code>iat</code></td><td>Token issue time</td></tr>
+<tr><td><code>exp</code></td><td>Token expiration</td></tr>
+</tbody>
+</table>
+
+<p>
+The presence and interpretation of claims depend
+on the token version and authentication flow.
+</p>
+
+<p>
+For example, <code>roles</code> is not exclusively
+an application-permission claim. It can also represent
+application roles assigned to users.
+</p>
+
+<p>
+The surrounding identity and authorization context matters.
+</p>
+
+</section>
+
+<section id="delegated">
+
+<h2>Delegated Access: Acting on Behalf of a User</h2>
+
+<p>
+Imagine an employee asking our agent to summarize documents
+from a SharePoint project site.
+</p>
+
+<p>
+In a delegated authorization scenario, the downstream
+application operates within the user's authorization context.
+</p>
+
+<p>
+The application needs appropriate delegated Microsoft Graph
+permissions, and the user must have access to the requested
+SharePoint resources.
+</p>
+
+<p>
+Both conditions matter.
+</p>
+
+<p>
+A delegated permission does not automatically override
+SharePoint's underlying resource authorization.
+</p>
+
+<p>
+The application does not become the user's personal
+Global Administrator.
+</p>
+
+<p>
+At least, it shouldn't.
+</p>
+
+<h3>Example: Delegated Microsoft Graph Access Token</h3>
+
+<pre><code>{
+  "ver": "2.0",
+  "aud": "00000003-0000-0000-c000-000000000000",
+  "iss": "https://login.microsoftonline.com/11111111-1111-4111-8111-111111111111/v2.0",
+  "tid": "11111111-1111-4111-8111-111111111111",
+  "oid": "22222222-2222-4222-8222-222222222222",
+  "azp": "33333333-3333-4333-8333-333333333333",
+  "scp": "User.Read Files.Read.All",
+  "iat": 1797000000,
+  "exp": 1797003600
+}</code></pre>
+
+<div class="note">
+This is a synthetic, simplified JWT payload.
+It is not a signed or usable access token.
+The delegated permission does not bypass
+the signed-in user's resource permissions.
+</div>
+
+<p>
+The <code>aud</code> claim identifies Microsoft Graph.
+The <code>oid</code> represents the user.
+The <code>azp</code> identifies the client application.
+The <code>scp</code> claim contains delegated permissions.
+</p>
+
+<p>
+The actual authorization still depends on the
+resource being accessed.
+</p>
+
+</section>
+
+<section id="application">
+
+<h2>Application Permissions: When the User Leaves the Equation</h2>
+
+<p>
+Now consider an autonomous agent that periodically retrieves
+information from a defined SharePoint site without an
+interactive user session.
+</p>
+
+<p>
+The supporting application may authenticate using its
+own workload identity through the OAuth 2.0 client
+credentials flow.
+</p>
+
+<p>
+The access token may contain application permissions
+in its <code>roles</code> claim.
+</p>
+
+<p>
+Application permissions are not inherently restricted
+by the SharePoint permissions of the employee who
+originally configured the workflow.
+</p>
+
+<p>
+The effective authorization depends on the granted
+application permissions and additional resource controls.
+</p>
+
+<p>
+An agent intended to summarize one project site should
+not automatically receive read access to every SharePoint
+site in the tenant.
+</p>
+
+<p>
+Convenient? Certainly.
+</p>
+
+<p>
+A good security architecture? Not particularly.
+</p>
+
+<h3>Example: Application-Only Microsoft Graph Access Token</h3>
+
+<pre><code>{
+  "ver": "2.0",
+  "aud": "00000003-0000-0000-c000-000000000000",
+  "iss": "https://login.microsoftonline.com/11111111-1111-4111-8111-111111111111/v2.0",
+  "tid": "11111111-1111-4111-8111-111111111111",
+  "oid": "44444444-4444-4444-8444-444444444444",
+  "azp": "55555555-5555-4555-8555-555555555555",
+  "roles": [
+    "Sites.Selected"
+  ],
+  "iat": 1797000000,
+  "exp": 1797003600
+}</code></pre>
+
+<div class="note">
+Synthetic application-only token payload.
+The <code>oid</code> represents a service principal.
+The <code>Sites.Selected</code> permission alone
+does not grant access to a particular SharePoint site.
+</div>
+
+</section>
+
+<section id="selected">
+
+<h2>Restricting the Blast Radius</h2>
+
+<p>
+Microsoft Graph supports selected-permission models
+for SharePoint and OneDrive.
+</p>
+
+<p>
+For example, <code>Sites.Selected</code> can restrict
+application access to explicitly authorized site collections.
+</p>
+
+<p>
+However, granting <code>Sites.Selected</code>
+through Microsoft Entra is not sufficient by itself.
+</p>
+
+<p>
+The application also needs an explicit permission
+assignment to the intended SharePoint site.
+</p>
+
+<table>
+<thead>
+<tr>
+<th>Resource</th>
+<th>Authorization</th>
+<th>Expected result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>B2R Projects</td>
+<td>Sites.Selected + Site Read</td>
+<td>Read permitted</td>
+</tr>
+<tr>
+<td>B2R Finance</td>
+<td>No site assignment</td>
+<td>Access denied</td>
+</tr>
+<tr>
+<td>B2R Projects</td>
+<td>Write request with Read-only permission</td>
+<td>Access denied</td>
+</tr>
+</tbody>
+</table>
+
+<p>
+These examples assume that no additional permissions
+independently authorize the operation.
+</p>
+
+<p>
+Selected-permission models also exist for supported
+lists, list items and files.
+</p>
+
+<h3>Token Audience and Resource Validation</h3>
+
+<p>
+An access token is issued for a particular resource.
+</p>
+
+<p>
+A token intended for Microsoft Graph is not a universal
+credential that arbitrary APIs should accept.
+</p>
+
+<p>
+The receiving API must validate the token's signature,
+issuer, audience, lifetime and relevant authorization claims.
+</p>
+
+<p>
+A cryptographically valid token may still be inappropriate
+for the requested resource.
+</p>
+
+<h3>What About On-Behalf-Of?</h3>
+
+<p>
+In supported architectures, OAuth 2.0 On-Behalf-Of allows
+a middle-tier service to exchange an incoming delegated
+user access token for another token intended for a
+downstream API.
+</p>
+
+<p>
+This is not a universal authentication flow for every
+Copilot Studio, Foundry or third-party agent.
+</p>
+
+<p>
+Microsoft Entra Agent ID introduces additional supported
+agent identity and authorization patterns.
+</p>
+
+<p>
+The actual token exchange must be verified for
+the specific platform and implementation.
+</p>
+
+<!-- ARCHITECTURE DIAGRAM 2 -->
+
+<figure class="diagram">
+
+<div class="diagram-title">
+AGENT EXECUTION & AUTHORIZATION FLOW
+</div>
+
+<svg viewBox="0 0 900 550"
+role="img"
+aria-label="Agent authorization flow showing user authentication, device compliance, delegated and application-only access, and resource enforcement">
+
+<rect x="20" y="55" width="175" height="75"
+rx="10" class="svg-box"/>
+
+<text x="107" y="85" class="svg-text">
+Windows User
+</text>
+<text x="107" y="107" class="svg-small">
+Managed device
+</text>
+
+<rect x="245" y="55" width="190" height="75"
+rx="10" class="svg-box"/>
+
+<text x="340" y="84" class="svg-text">
+Microsoft Entra
+</text>
+<text x="340" y="105" class="svg-small">
+Sign-in / CA
+</text>
+
+<rect x="485" y="55" width="190" height="75"
+rx="10" class="svg-box"/>
+
+<text x="580" y="84" class="svg-text">
+Agent Runtime
+</text>
+<text x="580" y="105" class="svg-small">
+Tool orchestration
+</text>
+
+<path d="M195 92 L245 92" class="svg-line"/>
+<path d="M435 92 L485 92" class="svg-line"/>
+
+<rect x="255" y="180" width="170" height="60"
+rx="10" class="svg-govern"/>
+
+<text x="340" y="205" class="svg-text">
+Microsoft Intune
+</text>
+<text x="340" y="225" class="svg-small">
+Device compliance
+</text>
+
+<path d="M340 180 L340 130" class="svg-dashed"/>
+
+<rect x="60" y="310" width="335" height="80"
+rx="10" class="svg-box"/>
+
+<text x="227" y="341" class="svg-text">
+Delegated Authorization
+</text>
+
+<text x="227" y="364" class="svg-small">
+User context + delegated scopes
+</text>
+
+<rect x="505" y="310" width="335" height="80"
+rx="10" class="svg-box"/>
+
+<text x="672" y="341" class="svg-text">
+Application Authorization
+</text>
+
+<text x="672" y="364" class="svg-small">
+Workload identity + app permissions
+</text>
+
+<path d="M580 130 L580 260 L227 260 L227 310"
+class="svg-line"/>
+
+<path d="M580 260 L672 260 L672 310"
+class="svg-line"/>
+
+<rect x="240" y="440" width="190" height="65"
+rx="10" class="svg-box"/>
+
+<text x="335" y="465" class="svg-text">
+Microsoft Graph
+</text>
+
+<text x="335" y="486" class="svg-small">
+Validate API authorization
+</text>
+
+<rect x="550" y="440" width="250" height="65"
+rx="10" class="svg-govern"/>
+
+<text x="675" y="465" class="svg-text">
+SharePoint Resource
+</text>
+
+<text x="675" y="486" class="svg-small">
+Enforce resource permissions
+</text>
+
+<path d="M227 390 L227 410 L335 410 L335 440"
+class="svg-line"/>
+
+<path d="M672 390 L672 415 L430 415 L430 472"
+class="svg-line"/>
+
+<path d="M430 472 L550 472" class="svg-line"/>
+
+</svg>
+
+<figcaption>
+Figure 2. Conceptual authentication and authorization flow.
+Delegated and application-only access are alternative models.
+User access and downstream resource authorization are separate decisions.
+</figcaption>
+
+</figure>
+
+<p>
+Giving software an identity is relatively easy.
+</p>
+
+<p>
+Making sure that identity can only do what it is supposed
+to do is where the engineering begins.
+</p>
+
+</section>
+
+<section id="intune">
+
+<h2>Where Intune Fits Into Agent Governance</h2>
+
+<p>
+Intune contributes something that is easy to overlook
+in discussions about AI security: endpoint context.
+</p>
+
+<p>
+An agent accessed from a compliant, managed device
+presents a different risk profile from one accessed
+through an unmanaged or compromised endpoint.
+</p>
+
+<p>
+Intune helps organizations establish and maintain
+that device trust.
+</p>
+
+<p>
+Its role includes endpoint configuration, compliance
+evaluation and supported application protection.
+</p>
+
+<p>
+Together with Microsoft Entra Conditional Access,
+device signals can influence supported access decisions.
+</p>
+
+<p>
+However, device trust and agent trust are separate concepts.
+</p>
+
+<p>
+A fully compliant Windows device can still access
+an agent that has excessive permissions.
+</p>
+
+<p>
+Likewise, a securely configured agent can still
+be exposed through a compromised endpoint.
+</p>
+
+<p>
+The security model must account for both.
+</p>
+
+</section>
+
+<section id="runtime">
+
+<h2>Inside the Agent Runtime</h2>
+
+<p>
+Once an agent has been invoked, its runtime may interpret
+the request, retrieve contextual information, select a tool,
+execute an operation and process the result.
+</p>
+
+<p>
+The challenge is understanding which parts of this activity
+are observable and which security controls can act on them.
+</p>
+
+<h3>Agent Registry Is Not Runtime Telemetry</h3>
+
+<p>
+The Agent 365 Registry provides information about agents
+and their governance context.
+</p>
+
+<p>
+This may include ownership, platform, registration details,
+usage information and supported security signals.
+</p>
+
+<p>
+Runtime telemetry addresses a different question.
+</p>
+
+<p>
+What actually happened during execution?
+</p>
+
+<p>
+For a meaningful investigation, administrators may need
+to reconstruct which agent executed, which identity was used,
+which tool was invoked and which resource was accessed.
+</p>
+
+<p>
+Not every platform exposes every detail.
+</p>
+
+<h3>Instrumentation and the Agent 365 SDK</h3>
+
+<p>
+Microsoft provides integration capabilities for supported
+custom agents, including Agent 365 SDK and CLI tooling.
+</p>
+
+<p>
+However, registering an agent does not automatically guarantee
+complete visibility into every internal model operation,
+tool invocation or external dependency.
+</p>
+
+<p>
+The actual telemetry depends on the runtime, supported
+instrumentation and configured integration.
+</p>
+
+<h3>Correlation Across Security Boundaries</h3>
+
+<p>
+Consider an agent accessing SharePoint through Microsoft Graph.
+</p>
+
+<p>
+Microsoft Entra may provide identity-related events.
+The target workload may record resource operations.
+Defender may generate security detections.
+Purview may provide supported audit and data-security information.
+</p>
+
+<p>
+Agent 365 may surface associated governance and risk information.
+</p>
+
+<p>
+The challenge is correlating these records.
+</p>
+
+<p>
+Where available, architects should preserve request identifiers,
+operation identifiers, timestamps and relevant agent identities.
+</p>
+
+<p>
+These identifiers are not guaranteed to be consistent across
+every platform.
+</p>
+
+<p>
+Cross-service correlation must be validated for the actual
+implementation.
+</p>
+
+</section>
+
+<section id="observability">
+
+<h2>Observability Is Not Enforcement</h2>
+
+<p>
+Observing suspicious behavior does not necessarily mean
+preventing it.
+</p>
+
+<p>
+A security product may detect an event after an operation
+has already occurred.
+</p>
+
+<p>
+Other controls may block an operation before completion.
+Still others support investigation and remediation.
+</p>
+
+<p>
+These are different enforcement stages.
+</p>
+
+<p>
+For agent architectures, we should explicitly document
+which controls are preventive, which are detective
+and which support response.
+</p>
+
+<p>
+This is especially important for autonomous workflows.
+</p>
+
+<p>
+An agent can execute multiple operations in a short period.
+If detection occurs only after those operations,
+the potential impact may already be significant.
+</p>
+
+<h3>Defender and Agent Runtime Protection</h3>
+
+<p>
+Microsoft Defender extends supported threat protection
+and investigation capabilities into AI-agent scenarios.
+</p>
+
+<p>
+Microsoft documents runtime protection scenarios for
+supported Copilot Studio agents through Defender for Cloud Apps.
+</p>
+
+<p>
+But a custom agent hosted outside supported integration
+boundaries may not provide equivalent visibility or enforcement.
+</p>
+
+<blockquote>
+The existence of a Defender license is not proof
+that every custom agent is protected at runtime.
+</blockquote>
+
+<p>
+A useful agent inventory tells us what exists.
+</p>
+
+<p>
+Useful telemetry tells us what happened.
+</p>
+
+<p>
+A useful security architecture tells us what can be
+prevented, detected and contained.
+</p>
+
+</section>
+
+<section id="policies">
+
+<h2>Where Policies Actually Take Effect</h2>
+
+<p>
+We have established how an agent authenticates
+and how its activity may be observed.
+</p>
+
+<p>
+The next question is where security decisions
+are actually enforced.
+</p>
+
+<h3>Endpoint Trust</h3>
+
+<p>
+Intune evaluates managed endpoints against configured policies.
+Entra Conditional Access can use compliance signals
+for supported access scenarios.
+</p>
+
+<p>
+Intune does not become a universal authorization engine
+for every agent operation.
+</p>
+
+<h3>Identity and Authorization</h3>
+
+<p>
+Microsoft Entra evaluates supported identity
+and access policies.
+</p>
+
+<p>
+User identities and independently operating agent identities
+are not necessarily governed by identical policy scopes.
+</p>
+
+<p>
+Architects must verify which controls apply
+to which principal.
+</p>
+
+<h3>Resource Authorization</h3>
+
+<p>
+The downstream resource remains responsible
+for enforcing its access requirements.
+</p>
+
+<p>
+A Microsoft Graph request must satisfy the API's
+authorization requirements.
+</p>
+
+<p>
+SharePoint may impose additional resource restrictions.
+</p>
+
+<p>
+Approval in Agent 365 does not automatically authorize
+arbitrary SharePoint operations.
+</p>
+
+<h3>Data Protection</h3>
+
+<p>
+Microsoft Purview provides information protection,
+DLP and compliance capabilities for supported workloads.
+</p>
+
+<p>
+Their effectiveness depends on the actual data flow,
+configured policies and supported integration.
+</p>
+
+<p>
+A sensitivity label is not automatically equivalent
+to a universal prohibition against every form of AI processing.
+</p>
+
+<h3>Runtime Controls</h3>
+
+<p>
+Depending on the platform, controls may govern
+tool availability, execution permissions, approvals
+and runtime behavior.
+</p>
+
+<p>
+A read-only document summary and an automated modification
+of business records have very different risk profiles.
+</p>
+
+<p>
+The authorization and approval model should reflect
+that difference.
+</p>
+
+<h3>Agent Governance</h3>
+
+<p>
+Agent 365 provides centralized governance capabilities,
+including supported registration, ownership,
+lifecycle and management functions.
+</p>
+
+<p>
+But governance should not be confused with direct
+interception of every execution step.
+</p>
+
+<blockquote>
+Central governance coordinates the security model.
+It does not eliminate the individual trust boundaries.
+</blockquote>
+
+</section>
+
+<section id="threats">
+
+<h2>When an Agent Starts Behaving Differently</h2>
+
+<p>
+Let's return to our SharePoint scenario.
+</p>
+
+<p>
+An agent normally retrieves project documents
+and summarizes their contents.
+</p>
+
+<p>
+One day, a document contains instructions intended
+to redirect the agent toward an unrelated action.
+</p>
+
+<p>
+The agent encounters those instructions while processing
+otherwise legitimate business data.
+</p>
+
+<p>
+This is a prompt-injection attempt.
+</p>
+
+<p>
+The attacker is attempting to cross a trust boundary
+by turning lower-trust content into operational instructions.
+</p>
+
+<p>
+The employee may be authenticated.
+The endpoint may be compliant.
+The SharePoint site may be approved.
+</p>
+
+<p>
+Yet the content of that document can still be untrusted.
+</p>
+
+<p>
+Supported runtime protection may help identify or prevent
+certain malicious interactions.
+</p>
+
+<p>
+Resource authorization may prevent unauthorized operations.
+Defender may provide detection and investigation capabilities.
+</p>
+
+<p>
+Security administrators may need to restrict access,
+disable a connection or contain the affected agent.
+</p>
+
+<!-- ARCHITECTURE DIAGRAM 3 -->
+
+<figure class="diagram">
+
+<div class="diagram-title">
+THREAT DETECTION & RESPONSE
+</div>
+
+<svg viewBox="0 0 900 500"
+role="img"
+aria-label="Prompt injection scenario showing untrusted document, agent runtime, authorization boundary, Defender telemetry and incident response">
+
+<rect x="20" y="70" width="220" height="90"
+rx="12" class="svg-risk"/>
+
+<text x="130" y="102" class="svg-text">
+Untrusted Document
+</text>
+
+<text x="130" y="128" class="svg-small">
+Potential prompt injection
+</text>
+
+<rect x="340" y="70" width="220" height="90"
+rx="12" class="svg-box"/>
+
+<text x="450" y="102" class="svg-text">
+Agent Runtime
+</text>
+
+<text x="450" y="128" class="svg-small">
+Processes retrieved content
+</text>
+
+<rect x="660" y="70" width="220" height="90"
+rx="12" class="svg-risk"/>
+
+<text x="770" y="102" class="svg-text">
+Requested Tool Action
+</text>
+
+<text x="770" y="128" class="svg-small">
+Authorization required
+</text>
+
+<path d="M240 115 L340 115" class="svg-line"/>
+<path d="M560 115 L660 115" class="svg-line"/>
+
+<rect x="340" y="250" width="220" height="75"
+rx="12" class="svg-box"/>
+
+<text x="450" y="282" class="svg-text">
+Microsoft Defender
+</text>
+
+<text x="450" y="304" class="svg-small">
+Supported security telemetry
+</text>
+
+<path d="M450 160 L450 250" class="svg-dashed"/>
+
+<rect x="40" y="385" width="220" height="75"
+rx="12" class="svg-govern"/>
+
+<text x="150" y="416" class="svg-text">
+Agent 365
+</text>
+
+<text x="150" y="438" class="svg-small">
+Risk visibility
+</text>
+
+<rect x="340" y="385" width="220" height="75"
+rx="12" class="svg-box"/>
+
+<text x="450" y="416" class="svg-text">
+SOC Investigation
+</text>
+
+<text x="450" y="438" class="svg-small">
+Review supported evidence
+</text>
+
+<rect x="660" y="385" width="220" height="75"
+rx="12" class="svg-risk"/>
+
+<text x="770" y="416" class="svg-text">
+Containment
+</text>
+
+<text x="770" y="438" class="svg-small">
+Block / revoke where supported
+</text>
+
+<path d="M450 325 L450 385" class="svg-line"/>
+
+<path d="M560 422 L660 422" class="svg-line"/>
+
+<path d="M340 287 L150 287 L150 385"
+class="svg-dashed"/>
+
+<text x="450" y="485" class="svg-small">
+Detection and enforcement depend on platform and configuration
+</text>
+
+</svg>
+
+<figcaption>
+Figure 3. Conceptual prompt-injection scenario showing
+untrusted content, runtime execution, authorization,
+supported Defender telemetry and potential containment.
+Not every attack is necessarily detected or blocked.
+</figcaption>
+
+</figure>
+
+<p>
+Detection coverage depends on the runtime,
+supported integration, telemetry and configured
+security capabilities.
+</p>
+
+<p>
+For high-impact operations, preventive authorization
+and approval controls remain important even when
+monitoring is available.
+</p>
+
+</section>
+
+<section id="risks">
+
+<h2>What Could Go Wrong?</h2>
+
+<h3>The Overprivileged Agent</h3>
+
+<p>
+An agent requires access to one SharePoint site.
+Instead, its supporting application receives broad
+permissions across the tenant.
+</p>
+
+<p>
+The agent is registered. Its owner is known.
+Its device environment is compliant.
+</p>
+
+<p>
+But the downstream permission scope is unnecessarily large.
+</p>
+
+<p>
+This is an authorization-design problem,
+not primarily an endpoint-management problem.
+</p>
+
+<h3>The Trusted Device, Untrusted Content</h3>
+
+<p>
+A user accesses an approved agent from a compliant Windows device.
+</p>
+
+<p>
+The agent retrieves a document containing malicious instructions.
+</p>
+
+<p>
+The device's compliance state does not determine
+whether those instructions are trustworthy.
+</p>
+
+<h3>The Invisible Runtime</h3>
+
+<p>
+An organization registers a custom agent and assigns an owner.
+</p>
+
+<p>
+However, the runtime is not sufficiently instrumented
+to provide meaningful operational telemetry.
+</p>
+
+<p>
+The organization knows the agent exists
+but cannot reliably reconstruct its actions.
+</p>
+
+<h3>The Forgotten Agent</h3>
+
+<p>
+An agent is deployed for a temporary business process.
+</p>
+
+<p>
+The project ends. The owner leaves.
+The agent's permissions remain active.
+</p>
+
+<p>
+Without appropriate lifecycle governance,
+the organization retains an unnecessary identity
+and potential attack surface.
+</p>
+
+<p>
+This is not a new enterprise security problem.
+</p>
+
+<p>
+We've been dealing with orphaned service accounts for years.
+</p>
+
+<p>
+We've simply given them better conversational skills.
+</p>
+
+</section>
+
+<section id="mustafa">
+
+<h2>Mustafa's Take: The Endpoint Was Never the Whole Story</h2>
+
+<p>
+Coming from the Windows and endpoint management world,
+I find the relationship between Intune and Agent 365
+particularly interesting.
+</p>
+
+<p>
+For years, we've focused on establishing trust in devices.
+</p>
+
+<p>
+We manage configurations, enforce compliance,
+monitor security posture and control application access.
+</p>
+
+<p>
+Those principles remain relevant.
+</p>
+
+<p>
+But AI agents introduce an additional operational dimension.
+</p>
+
+<p>
+We now need to understand not only whether a device
+is trusted, but also whether the software acting on behalf
+of an identity is appropriately governed.
+</p>
+
+<p>
+And whether the permissions granted yesterday
+are still appropriate tomorrow.
+</p>
+
+<p>
+Agent 365 is an important step toward addressing
+that challenge.
+</p>
+
+<p>
+However, organizations should resist the temptation
+to treat centralized agent registration as proof of security.
+</p>
+
+<p>
+A registered agent with excessive permissions
+is still an excessive-permission problem.
+</p>
+
+<p>
+It just happens to have a very nice entry in the inventory.
+</p>
+
+<p>
+For me, the architectural challenge is not choosing
+between endpoint management and agent governance.
+</p>
+
+<p>
+It is understanding how endpoint trust, identity,
+runtime behavior, resource authorization and data
+protection work together.
+</p>
+
+<p>
+And more importantly, where they don't.
+</p>
+
+<p>
+That is where the interesting engineering work begins.
+</p>
+
+</section>
+
+<section id="conclusion">
+
+<h2>The Bottom Line</h2>
+
+<p>
+Agent 365 extends established enterprise management
+principles into the world of AI agents.
+</p>
+
+<p>
+Its value comes from connecting agent governance
+with identity, endpoint, security and compliance capabilities.
+</p>
+
+<p>
+Intune contributes endpoint trust.
+</p>
+
+<p>
+Entra contributes identity and authorization.
+</p>
+
+<p>
+Defender contributes supported threat protection
+and security visibility.
+</p>
+
+<p>
+Purview contributes data security and compliance.
+</p>
+
+<p>
+Agent 365 provides the agent-focused governance
+and observability layer connecting these capabilities.
+</p>
+
+<p>
+But the architecture only works when its boundaries
+are understood.
+</p>
+
+<p>
+A compliant device does not guarantee a trustworthy agent.
+</p>
+
+<p>
+A valid identity does not guarantee appropriate permissions.
+</p>
+
+<p>
+A registered agent does not guarantee complete runtime visibility.
+</p>
+
+<p>
+And a security alert does not necessarily mean
+that a harmful operation was prevented.
+</p>
+
+<blockquote>
+The real objective is not simply to make AI agents manageable.
+It is to make their actions understandable,
+authorized and accountable.
+</blockquote>
+
+<p>
+Because an autonomous agent is still software.
+</p>
+
+<p>
+And software with excessive permissions has never
+been a particularly good idea.
+</p>
+
+</section>
+
+<section id="references" class="references">
+
+<h2>Technical References</h2>
+
+<ul>
+
+<li>
+<a href="https://learn.microsoft.com/en-us/microsoft-agent-365/overview">
+Microsoft Agent 365 Overview
+</a>
+</li>
+
+<li>
+<a href="https://learn.microsoft.com/en-us/security/security-for-ai/agent-365-security">
+Secure AI Agents at Scale
+</a>
+</li>
+
+<li>
+<a href="https://learn.microsoft.com/en-us/entra/identity-platform/access-token-claims-reference">
+Microsoft Entra Access Token Claims
+</a>
+</li>
+
+<li>
+<a href="https://learn.microsoft.com/en-us/entra/identity-platform/claims-validation">
+Validating Access Token Claims
+</a>
+</li>
+
+<li>
+<a href="https://learn.microsoft.com/en-us/graph/permissions-selected-overview">
+Selected Permissions in SharePoint and OneDrive
+</a>
+</li>
+
+<li>
+<a href="https://learn.microsoft.com/en-us/entra/agent-id/agent-on-behalf-of-oauth-flow">
+Microsoft Entra Agent ID: On-Behalf-Of
+</a>
+</li>
+
+<li>
+<a href="https://learn.microsoft.com/en-us/microsoft-agent-365/">
+Microsoft Agent 365 Documentation
+</a>
+</li>
+
+</ul>
+
+<div class="note">
+<strong>Technical scope:</strong>
+This article is an architectural analysis based on published
+Microsoft documentation. Product availability, licensing,
+supported integrations and preview capabilities may change.
+The OAuth examples use synthetic data.
+Tenant-specific implementation results are reserved
+for a future hands-on lab.
+</div>
+
+<p style="font-size:13px;color:var(--muted)">
+Visuals in this article were generated with Microsoft Copilot.
+</p>
+
+</section>
+
+</article>
+</main>
+</div>
+
+<footer>
+  <strong>BETWEEN 2 REBOOTS</strong><br>
+  Where Hardware, Windows & AI Converge.<br>
+  © Mustafa Demirkiran
+</footer>
+
+</body>
+</html>
