@@ -1,82 +1,336 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#09111e">
 
-  <title>The Perfect PC | Between 2 Reboots</title>
+<title>The Perfect PC | Between 2 Reboots</title>
 
-  <!-- Between 2 Reboots Favicon -->
-  <link rel="icon" type="image/png" sizes="512x512" href="/favicon.png">
-  <link rel="shortcut icon" type="image/x-icon" href="/favicon.ico">
+<meta name="description"
+content="What building balanced PCs taught me about AI, architecture and enterprise technology.">
 
-  <style>
-    body {
-      margin: 0;
-      background: #0b1423;
-      color: #dce7f5;
-      font-family: Arial, sans-serif;
-      line-height: 1.8;
-    }
+<link rel="icon" type="image/png" sizes="512x512" href="/favicon.png">
+<link rel="shortcut icon" type="image/x-icon" href="/favicon.ico">
 
-    header {
-      background: #101f35;
-      padding: 25px;
-      border-bottom: 1px solid #30435e;
-    }
+<style>
 
-    main {
-      max-width: 800px;
-      margin: auto;
-      padding: 40px 24px;
-    }
+/* BETWEEN 2 REBOOTS DESIGN SYSTEM */
 
-    h1 {
-      font-size: clamp(32px, 6vw, 52px);
-      line-height: 1.2;
-      color: #ffffff;
-    }
+:root {
+  color-scheme: dark;
+  --bg: #09111e;
+  --panel: #142236;
+  --text: #f2f6fd;
+  --muted: #b5c4d6;
+  --accent: #75c8ff;
+  --mint: #b7efce;
+  --border: #293b50;
+}
 
-    h2 {
-      color: #83c9ff;
-      margin-top: 45px;
-    }
+* {
+  box-sizing: border-box;
+}
 
-    p {
-      font-size: 17px;
-    }
+html {
+  scroll-behavior: smooth;
+}
 
-    .subtitle {
-      color: #a9bed5;
-      font-size: 21px;
-    }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Segoe UI", Arial, sans-serif;
+  font-size: 17px;
+  line-height: 1.8;
+}
 
-    .author {
-      color: #83c9ff;
-    }
+a {
+  color: var(--accent);
+}
 
-    a {
-      color: #83c9ff;
-    }
+a:hover {
+  color: var(--mint);
+}
 
-    footer {
-      text-align: center;
-      padding: 30px;
-      border-top: 1px solid #30435e;
-      color: #91a6bf;
-    }
-  </style>
+a:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 4px;
+}
+
+.container {
+  max-width: 1160px;
+  margin: auto;
+  padding: 0 26px;
+}
+
+/* HEADER */
+
+header {
+  background: #0c1625;
+  border-bottom: 1px solid var(--border);
+}
+
+.navigation {
+  min-height: 86px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  color: var(--text);
+  text-decoration: none;
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.logo {
+  display: block;
+  width: 44px;
+  height: 44px;
+  border-radius: 11px;
+  object-fit: contain;
+}
+
+nav {
+  display: flex;
+  gap: 28px;
+  align-items: center;
+  font-size: 14px;
+}
+
+nav a {
+  color: #c4d0de;
+  text-decoration: none;
+}
+
+nav a:hover {
+  color: var(--accent);
+}
+
+.nav-button {
+  padding: 9px 15px;
+  border: 1px solid #47617b;
+  border-radius: 9px;
+}
+
+/* ARTICLE HERO */
+
+.hero {
+  padding: 75px 0 55px;
+  border-bottom: 1px solid var(--border);
+
+  background:
+    radial-gradient(
+      ellipse at 80% 20%,
+      #163e5b,
+      transparent 44%
+    ),
+    linear-gradient(
+      135deg,
+      #0b1728,
+      #0a1220 68%
+    );
+}
+
+.eyebrow {
+  color: var(--mint);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+}
+
+h1 {
+  max-width: 1000px;
+  margin: 24px 0;
+  color: #ffffff;
+  font-size: clamp(35px, 5vw, 61px);
+  line-height: 1.17;
+  letter-spacing: -1.5px;
+}
+
+.subtitle {
+  max-width: 850px;
+  color: #c4d4e5;
+  font-size: clamp(17px, 2vw, 21px);
+  line-height: 1.7;
+}
+
+.author {
+  margin-top: 28px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+/* ARTICLE CONTENT */
+
+.article-content {
+  max-width: 850px;
+  margin: 0 auto;
+  padding: 55px 26px 85px;
+}
+
+.article-content h2 {
+  color: var(--accent);
+  font-size: clamp(25px, 3vw, 34px);
+  line-height: 1.3;
+  margin: 45px 0 18px;
+}
+
+.article-content p {
+  margin: 0 0 21px;
+}
+
+.article-content strong {
+  color: #ffffff;
+}
+
+.back-link {
+  display: inline-block;
+  margin-top: 35px;
+  padding: 12px 18px;
+  border: 1px solid #47617b;
+  border-radius: 9px;
+  color: var(--accent);
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.back-link:hover {
+  border-color: var(--accent);
+}
+
+/* FOOTER */
+
+footer {
+  padding: 30px 0;
+  border-top: 1px solid var(--border);
+  color: #9bafc5;
+  font-size: 13px;
+}
+
+.footer-content {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 15px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 800px) {
+
+  nav {
+    gap: 12px;
+  }
+
+  nav a:not(.nav-button) {
+    display: none;
+  }
+
+  .hero {
+    padding: 55px 0 40px;
+  }
+
+  .article-content {
+    padding-top: 35px;
+  }
+}
+
+@media (max-width: 460px) {
+
+  .container {
+    padding: 0 19px;
+  }
+
+  .navigation {
+    min-height: 74px;
+  }
+
+  .brand {
+    font-size: 15px;
+  }
+
+  .logo {
+    width: 38px;
+    height: 38px;
+  }
+
+  .nav-button {
+    padding: 8px 10px;
+  }
+
+  .article-content {
+    padding: 30px 19px 60px;
+  }
+
+  body {
+    font-size: 16px;
+  }
+}
+
+</style>
 </head>
 
 <body>
 
-  <header>
-    <a href="index.html">← Between 2 Reboots</a>
-  </header>
+<!-- HEADER -->
 
-  <main>
+<header>
 
-    <h1>The Perfect PC Was Never About the Fastest CPU</h1>
+  <div class="container navigation">
+
+    <a class="brand" href="/">
+
+      <img
+        class="logo"
+        src="/favicon.png"
+        alt=""
+        width="44"
+        height="44"
+      >
+
+      <span>Between 2 Reboots</span>
+
+    </a>
+
+    <nav aria-label="Main navigation">
+
+      <a href="/#articles">Articles</a>
+      <a href="/#topics">Topics</a>
+      <a href="/#about">About</a>
+
+      <a class="nav-button" href="/#articles">
+        Explore the blog ↗
+      </a>
+
+    </nav>
+
+  </div>
+
+</header>
+
+<!-- ARTICLE HERO -->
+
+<section class="hero">
+
+  <div class="container">
+
+    <div class="eyebrow">
+      Hardware & AI · Perspective
+    </div>
+
+    <h1>
+      The Perfect PC Was Never About the Fastest CPU
+    </h1>
 
     <p class="subtitle">
       What building balanced PCs taught me about AI,
@@ -84,168 +338,195 @@
     </p>
 
     <p class="author">
-      By Mustafa Demirkiran | Between 2 Reboots
+      By Mustafa Demirkiran · Between 2 Reboots
     </p>
 
-    <h2>The Sweet Spot</h2>
+  </div>
 
-    <p>
-      Long before AI became the headline of every technology
-      conversation, I enjoyed putting together PCs.
-    </p>
+</section>
 
-    <p>
-      My goal was never simply to choose the most expensive
-      components or chase the highest benchmark scores.
-    </p>
+<!-- ARTICLE CONTENT -->
 
-    <p>
-      I wanted to build machines where every component made
-      sense. Systems that delivered excellent performance
-      without wasting money on unnecessary specifications.
-    </p>
+<main class="article-content">
 
-    <p>
-      Looking back, that approach shaped the way I think
-      about technology today.
-    </p>
+  <h2>The Sweet Spot</h2>
 
-    <h2>A System, Not a Shopping List</h2>
+  <p>
+    Long before AI became the headline of every technology
+    conversation, I enjoyed putting together PCs.
+  </p>
 
-    <p>
-      A powerful CPU cannot compensate for every bottleneck.
-      Memory, storage, cooling, graphics performance and
-      the intended workload all influence the experience.
-    </p>
+  <p>
+    My goal was never simply to choose the most expensive
+    components or chase the highest benchmark scores.
+  </p>
 
-    <p>
-      The best configuration is not necessarily the one
-      with the most expensive components.
-    </p>
+  <p>
+    I wanted to build machines where every component made
+    sense. Systems that delivered excellent performance
+    without wasting money on unnecessary specifications.
+  </p>
 
-    <p>
-      It is the one where everything works together.
-    </p>
+  <p>
+    Looking back, that approach shaped the way I think
+    about technology today.
+  </p>
 
-    <p>
-      And sometimes the smartest upgrade is the component
-      you decide not to buy.
-    </p>
+  <h2>A System, Not a Shopping List</h2>
 
-    <h2>The Same Question, New Hardware</h2>
+  <p>
+    A powerful CPU cannot compensate for every bottleneck.
+    Memory, storage, cooling, graphics performance and
+    the intended workload all influence the experience.
+  </p>
 
-    <p>
-      Today, I see similar questions emerging around
-      Windows devices and AI-capable PCs.
-    </p>
+  <p>
+    The best configuration is not necessarily the one
+    with the most expensive components.
+  </p>
 
-    <p>
-      CPU, GPU and NPU are different computing resources
-      with different strengths.
-    </p>
+  <p>
+    It is the one where everything works together.
+  </p>
 
-    <p>
-      Having an NPU does not automatically mean every
-      AI workload will benefit from it.
-    </p>
+  <p>
+    And sometimes the smartest upgrade is the component
+    you decide not to buy.
+  </p>
 
-    <p>
-      Software support, model architecture, memory,
-      performance, power consumption and the actual
-      user scenario all matter.
-    </p>
+  <h2>The Same Question, New Hardware</h2>
 
-    <p>
-      A benchmark without context can be impressive
-      while still answering the wrong question.
-    </p>
+  <p>
+    Today, I see similar questions emerging around
+    Windows devices and AI-capable PCs.
+  </p>
 
-    <h2>Enterprise Changes the Equation</h2>
+  <p>
+    CPU, GPU and NPU are different computing resources
+    with different strengths.
+  </p>
 
-    <p>
-      In enterprise environments, technical performance
-      is only one part of the equation.
-    </p>
+  <p>
+    Having an NPU does not automatically mean every
+    AI workload will benefit from it.
+  </p>
 
-    <p>
-      Security, compatibility, deployment, management,
-      support and cost become equally important.
-    </p>
+  <p>
+    Software support, model architecture, memory,
+    performance, power consumption and the actual
+    user scenario all matter.
+  </p>
 
-    <p>
-      Cloud AI, local AI and hybrid approaches are
-      not competing slogans.
-    </p>
+  <p>
+    A benchmark without context can be impressive
+    while still answering the wrong question.
+  </p>
 
-    <p>
-      They are architectural choices.
-    </p>
+  <h2>Enterprise Changes the Equation</h2>
 
-    <p>
-      The right decision depends on the workload,
-      data requirements, governance, connectivity
-      and the people using the technology.
-    </p>
+  <p>
+    In enterprise environments, technical performance
+    is only one part of the equation.
+  </p>
 
-    <h2>What I Still Believe</h2>
+  <p>
+    Security, compatibility, deployment, management,
+    support and cost become equally important.
+  </p>
 
-    <p>
-      I still look for the sweet spot.
-    </p>
+  <p>
+    Cloud AI, local AI and hybrid approaches are
+    not competing slogans.
+  </p>
 
-    <p>
-      The point where capability, cost and
-      real-world value meet.
-    </p>
+  <p>
+    They are architectural choices.
+  </p>
 
-    <p>
-      Sometimes that means choosing more powerful hardware.
-      Sometimes it means simplifying an architecture.
-    </p>
+  <p>
+    The right decision depends on the workload,
+    data requirements, governance, connectivity
+    and the people using the technology.
+  </p>
 
-    <p>
-      And sometimes it means asking whether the problem
-      actually needs AI at all.
-    </p>
+  <h2>What I Still Believe</h2>
 
-    <h2>Between 2 Reboots</h2>
+  <p>
+    I still look for the sweet spot.
+  </p>
 
-    <p>
-      This blog is my independent space to explore
-      Windows, hardware, AI and the modern workplace.
-    </p>
+  <p>
+    The point where capability, cost and
+    real-world value meet.
+  </p>
 
-    <p>
-      I want to share experiments, question assumptions
-      and discuss what technology can actually deliver.
-    </p>
+  <p>
+    Sometimes that means choosing more powerful hardware.
+    Sometimes it means simplifying an architecture.
+  </p>
 
-    <p>
-      Expect technical depth, practical perspectives
-      and occasional surprises.
-    </p>
+  <p>
+    And sometimes it means asking whether the problem
+    actually needs AI at all.
+  </p>
 
-    <p>
-      Because a reboot might fix the symptom.
-      Understanding the system is what makes
-      the next one better.
-    </p>
+  <h2>Between 2 Reboots</h2>
 
-    <p>
-      Welcome to Between 2 Reboots.
-    </p>
+  <p>
+    This blog is my independent space to explore
+    Windows, hardware, AI and the modern workplace.
+  </p>
 
-    <p>
-      <a href="index.html">← Back to homepage</a>
-    </p>
+  <p>
+    I want to share experiments, question assumptions
+    and discuss what technology can actually deliver.
+  </p>
 
-  </main>
+  <p>
+    Expect technical depth, practical perspectives
+    and occasional surprises.
+  </p>
 
-  <footer>
-    © 2026 Mustafa Demirkiran
-    <br>
-    Independent personal publication
-  </footer>
+  <p>
+    Because a reboot might fix the symptom.
+    Understanding the system is what makes
+    the next one better.
+  </p>
+
+  <p>
+    Welcome to Between 2 Reboots.
+  </p>
+
+  <a class="back-link" href="/">
+    ← Back to homepage
+  </a>
+
+</main>
+
+<!-- FOOTER -->
+
+<footer>
+
+  <div class="container footer-content">
+
+    <span>
+      © <span id="year">2026</span>
+      Mustafa Demirkiran · Between 2 Reboots
+    </span>
+
+    <span>
+      Independent personal publication
+      · Not affiliated with Microsoft
+    </span>
+
+  </div>
+
+</footer>
+
+<script>
+document.getElementById("year").textContent =
+  new Date().getFullYear();
+</script>
 
 </body>
 </html>
