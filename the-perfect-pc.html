@@ -360,6 +360,52 @@ footer {
   }
 }
 
+  /* FIX: ARTICLE TABLE OF CONTENTS */
+
+.article-layout {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 48px;
+  align-items: start;
+}
+
+.article-toc {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  overflow-x: hidden;
+}
+
+.article-toc h3 {
+  display: block;
+  margin: 0 0 18px;
+}
+
+.article-toc a {
+  display: block;
+  width: 100%;
+  margin: 12px 0;
+  white-space: normal;
+  overflow-wrap: break-word;
+}
+
+@media (max-width: 900px) {
+  .article-layout {
+    display: block;
+  }
+
+  .article-toc {
+    position: static;
+    margin-bottom: 38px;
+  }
+
+  .article-toc a {
+    display: inline-block;
+    width: auto;
+    margin: 8px 12px 8px 0;
+  }
+}
+  
 </style>
 </head>
 
