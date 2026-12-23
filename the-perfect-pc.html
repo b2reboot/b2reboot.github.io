@@ -182,6 +182,83 @@ h1 {
   margin: 0 auto;
   padding: 55px 26px 85px;
 }
+  
+/* ARTICLE QUICKLINKS */
+
+.article-layout {
+  max-width: 1250px;
+  margin: auto;
+  padding: 35px 26px 85px;
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 48px;
+}
+
+.article-layout .article-content {
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  padding: 0;
+}
+
+.article-toc {
+  position: sticky;
+  top: 20px;
+  align-self: start;
+  max-height: 85vh;
+  overflow-y: auto;
+  border-left: 2px solid #293b50;
+  padding-left: 18px;
+}
+
+.article-toc h3 {
+  color: #b7efce;
+  font-size: 12px;
+  letter-spacing: 2px;
+}
+
+.article-toc a {
+  display: block;
+  color: #b5c4d6;
+  font-size: 13px;
+  line-height: 1.5;
+  text-decoration: none;
+  margin: 12px 0;
+}
+
+.article-toc a:hover {
+  color: #75c8ff;
+}
+
+.article-content h2 {
+  scroll-margin-top: 30px;
+}
+
+@media (max-width: 900px) {
+  .article-layout {
+    display: block;
+  }
+
+  .article-toc {
+    position: static;
+    max-height: none;
+    margin-bottom: 38px;
+    border: 1px solid #293b50;
+    border-radius: 10px;
+    padding: 15px;
+  }
+
+  .article-toc a {
+    display: inline-block;
+    margin: 8px 12px 8px 0;
+  }
+}
+
+@media (max-width: 600px) {
+  .article-layout {
+    padding: 20px 18px 60px;
+  }
+}
 
 .article-content h2 {
   color: var(--accent);
@@ -356,9 +433,30 @@ footer {
 
 <!-- ARTICLE CONTENT -->
 
-<main class="article-content">
+<div class="article-layout">
 
-  <h2>The Sweet Spot</h2>
+  <nav class="article-toc" aria-label="Article contents">
+
+    <h3>IN THIS ARTICLE</h3>
+
+    <a href="#sweet-spot">The Sweet Spot</a>
+
+    <a href="#system">A System, Not a Shopping List</a>
+
+    <a href="#hardware">The Same Question, New Hardware</a>
+
+    <a href="#enterprise">Enterprise Changes the Equation</a>
+
+    <a href="#believe">What I Still Believe</a>
+
+    <a href="#between">Between 2 Reboots</a>
+
+  </nav>
+
+  <main class="article-content">
+
+
+  <h2 id="sweet-spot">The Sweet Spot</h2>
 
   <p>
     Long before AI became the headline of every technology
@@ -381,7 +479,7 @@ footer {
     about technology today.
   </p>
 
-  <h2>A System, Not a Shopping List</h2>
+  <h2 id="system">A System, Not a Shopping List</h2>
 
   <p>
     A powerful CPU cannot compensate for every bottleneck.
@@ -403,7 +501,7 @@ footer {
     you decide not to buy.
   </p>
 
-  <h2>The Same Question, New Hardware</h2>
+  <h2 id="hardware">The Same Question, New Hardware</h2>
 
   <p>
     Today, I see similar questions emerging around
@@ -431,7 +529,7 @@ footer {
     while still answering the wrong question.
   </p>
 
-  <h2>Enterprise Changes the Equation</h2>
+  <h2 id="enterprise">Enterprise Changes the Equation</h2>
 
   <p>
     In enterprise environments, technical performance
@@ -458,7 +556,7 @@ footer {
     and the people using the technology.
   </p>
 
-  <h2>What I Still Believe</h2>
+  <h2 id="believe">What I Still Believe</h2>
 
   <p>
     I still look for the sweet spot.
@@ -479,7 +577,7 @@ footer {
     actually needs AI at all.
   </p>
 
-  <h2>Between 2 Reboots</h2>
+  <h2 id="between">Between 2 Reboots</h2>
 
   <p>
     This blog is my independent space to explore
@@ -511,6 +609,8 @@ footer {
   </a>
 
 </main>
+
+</div>
 
 <!-- FOOTER -->
 
